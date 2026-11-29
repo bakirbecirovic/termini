@@ -1,11 +1,10 @@
 // Shared helpers for the slot link: format of the part after "#".
-// Example: #v=1&d=30&c=wa&e=20261210&s=20261203-1000.1030_20261204-0900
-//   v = format version, d = duration in minutes, c = channel (wa | ig | fb),
+// Example: #v=1&d=30&e=20261210&s=20261203-1000.1030_20261204-0900
+//   v = format version, d = duration in minutes, c = (old links only, ignored),
 //   e = last valid day (YYYYMMDD), s = days "YYYYMMDD-HHMM.HHMM" joined by "_".
 // The part after "#" is never sent to the server by the browser.
 (function () {
   var DAYS = ["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"];
-  var CHANNELS = ["wa", "ig", "fb"];
 
   function pad(n) { return String(n).padStart(2, "0"); }
 
@@ -29,16 +28,14 @@
     return pad(Math.floor(t / 60) % 24) + pad(t % 60);
   }
 
-  // Returns { duration, channel, expiry, days: [{ ymd, times: [hhmm] }] } or { error }.
+  // Returns { duration, expiry, days: [{ ymd, times: [hhmm] }] } or { error }.
   function decode(hash) {
     var p = new URLSearchParams((hash || "").replace(/^#/, ""));
     if (p.get("v") !== "1") return { error: "invalid" };
     var duration = parseInt(p.get("d"), 10);
-    var channel = p.get("c");
     var expiry = p.get("e");
     var s = p.get("s") || "";
     if (!(duration > 0 && duration <= 480)) return { error: "invalid" };
-    if (CHANNELS.indexOf(channel) < 0) return { error: "invalid" };
     if (!/^\d{8}$/.test(expiry || "")) return { error: "invalid" };
     var days = [];
     var parts = s.split("_").filter(Boolean);
@@ -50,7 +47,7 @@
       });
       days.push({ ymd: m[1], times: times });
     }
-    return { duration: duration, channel: channel, expiry: expiry, days: days };
+    return { duration: duration, expiry: expiry, days: days };
   }
 
   function encode(o) {
@@ -58,7 +55,7 @@
       .filter(function (d) { return d.times.length; })
       .map(function (d) { return d.ymd + "-" + d.times.join("."); })
       .join("_");
-    return "#v=1&d=" + o.duration + "&c=" + o.channel + "&e=" + o.expiry + "&s=" + s;
+    return "#v=1&d=" + o.duration + "&e=" + o.expiry + "&s=" + s;
   }
 
   window.Termini = {

@@ -33,10 +33,6 @@
       <option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option>
       <option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option>
     </select>
-    <label for="ch">Gdje se dopisujete s pacijentom</label>
-    <select id="ch">
-      <option value="wa">WhatsApp</option><option value="ig">Instagram</option><option value="fb">Messenger</option>
-    </select>
     <label for="exp">Link važi do (uključivo)</label>
     <input id="exp" type="date">
   </div>
@@ -102,9 +98,8 @@
     if (!days.length) { $("err").textContent = "Dodajte bar jedan dan s vremenima."; return; }
     if (!$("exp").value) { $("err").textContent = "Upišite do kada link važi."; return; }
     days.sort(function (a, b) { return a.ymd < b.ymd ? -1 : 1; });
-    var hash = T.encode({ duration: +$("dur").value, channel: $("ch").value, expiry: $("exp").value.replace(/-/g, ""), days: days });
-    var base = location.href.replace(/[#?].*$/, "").replace(/napravi\.html$/, "");
-    var link = base + hash;
+    var hash = T.encode({ duration: +$("dur").value, expiry: $("exp").value.replace(/-/g, ""), days: days });
+    var link = new URL("index.html", location.href.split("#")[0]).href + hash;
     $("link").value = link;
     $("open").href = link;
     $("out").style.display = "block";

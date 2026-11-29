@@ -65,14 +65,10 @@
   </form>
 
   <div id="done" class="card hidden">
-    <div id="doneWa" class="hidden">
-      <p><strong>Otvara se WhatsApp s vašom porukom.</strong> U WhatsAppu pritisnite <strong>Pošalji</strong>.</p>
-      <p class="note">Ako se WhatsApp nije otvorio, kopirajte poruku ispod i pošaljite je u našem razgovoru.</p>
-      <button class="btn wa" id="openWa" type="button">Otvori WhatsApp ponovo</button>
-    </div>
-    <div id="doneCopy" class="hidden">
-      <p><strong>Još jedan korak:</strong> kopirajte poruku i zalijepite je u naš razgovor na <span id="chName"></span>.</p>
-    </div>
+    <p><strong>Još jedan korak: pošaljite nam poruku.</strong></p>
+    <p class="note">Ako se dopisujemo na <strong>WhatsAppu</strong>: pritisnite zeleno dugme, a zatim u WhatsAppu pritisnite <strong>Pošalji</strong>.</p>
+    <button class="btn wa" id="openWa" type="button">Pošalji na WhatsApp</button>
+    <p class="note" style="margin-top:22px">Ako se dopisujemo na <strong>Instagramu</strong> ili <strong>Messengeru</strong>: kopirajte poruku i zalijepite je u naš razgovor.</p>
     <textarea id="msgText" readonly></textarea>
     <button class="btn" id="copy" type="button">Kopiraj poruku</button>
     <div class="note hidden" id="copied">Poruka je kopirana. Vratite se u naš razgovor i zalijepite je.</div>
@@ -86,7 +82,6 @@
 (function () {
   var cfg = window.TERMINI_CONFIG, T = window.Termini;
   var $ = function (id) { return document.getElementById(id); };
-  var CH_NAMES = { ig: "Instagramu", fb: "Messengeru" };
   var data, chosen = null, waUrl = "";
 
   $("title").textContent = "Zakazivanje termina — " + cfg.doctorName;
@@ -184,14 +179,7 @@
     show("done", true);
     window.scrollTo(0, 0);
 
-    if (data.channel === "wa") {
-      waUrl = "https://wa.me/" + cfg.whatsappNumber + "?text=" + encodeURIComponent(msg);
-      show("doneWa", true); show("doneCopy", false);
-      window.location.href = waUrl;
-    } else {
-      $("chName").textContent = CH_NAMES[data.channel];
-      show("doneWa", false); show("doneCopy", true);
-    }
+    waUrl = "https://wa.me/" + cfg.whatsappNumber + "?text=" + encodeURIComponent(msg);
   };
 
   $("openWa").onclick = function () { if (waUrl) window.location.href = waUrl; };
