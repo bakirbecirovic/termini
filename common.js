@@ -1,4 +1,5 @@
 // Shared helpers for the slot link: format of the part after "#".
+// v2 (compact, default): see "Compact slot code" below. v1 (old links, still read):
 // Example: #v=1&d=30&e=20261210&s=20261203-1000.1030_20261204-0900
 //   v = format version, d = duration in minutes, c = (old links only, ignored),
 //   e = last valid day (YYYYMMDD), s = days "YYYYMMDD-HHMM.HHMM" joined by "_",
@@ -36,9 +37,93 @@
     return pad(Math.floor(t / 60) % 24) + pad(t % 60);
   }
 
+  // ── Compact slot code (v2) ─────────────────────────────────────────────
+  // "2" + header(2) + firstDay(2) + day(6)×n + check(1), base64url alphabet.
+  // header 12 bits: duration index (3) | chairs (2: none,1,2,12) | channel (2: none,wa,dm) | 5 spare.
+  // firstDay 12 bits: days since 2026-01-01. Each day 36 bits: gap from previous day (6) + 30-bit
+  // mask of half-hour starts 07:00…21:30 (bit i = 07:00 + 30·i min). check = weighted sum of char indices mod 62.
+  var C_ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  var C_DUR = [15, 30, 45, 60, 90, 120];
+  var C_CHAIRS = [null, "1", "2", "12"];
+  var C_CHAN = [null, "wa", "dm"];
+  var C_EPOCH = Date.UTC(2026, 0, 1);
+  var C_FIRST = 7 * 60, C_SLOTS = 30;
+
+  function cDayNum(ymd) {
+    return Math.round((Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8)) - C_EPOCH) / 86400000);
+  }
+  function cYmd(n) {
+    var d = new Date(C_EPOCH + n * 86400000);
+    return "" + d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, "0") + String(d.getUTCDate()).padStart(2, "0");
+  }
+  function cBits(v, len) { var s = v.toString(2); while (s.length < len) s = "0" + s; return s; }
+  function cCheck(str) {
+    var sum = 0;
+    for (var i = 0; i < str.length; i++) sum += (i % 7 + 1) * (C_ALPHA.indexOf(str[i]) + 1);
+    return C_ALPHA[sum % 62];
+  }
+
+  // { duration, chairs, channel, days: [{ ymd: "YYYYMMDD", times: ["HHMM", …] }] } → code, or null if it can't be encoded.
+  function encodeCode(o) {
+    var di = C_DUR.indexOf(Number(o.duration));
+    var ci = C_CHAIRS.indexOf(o.chairs || null);
+    var ni = C_CHAN.indexOf(o.channel || null);
+    if (di < 0 || ci < 0 || ni < 0) return null;
+    var days = (o.days || []).filter(function (d) { return d.times && d.times.length; })
+      .slice().sort(function (a, b) { return a.ymd < b.ymd ? -1 : a.ymd > b.ymd ? 1 : 0; });
+    if (!days.length) return null;
+    var first = cDayNum(days[0].ymd);
+    if (first < 0 || first > 4095) return null;
+    var bits = cBits(di, 3) + cBits(ci, 2) + cBits(ni, 2) + "00000" + cBits(first, 12);
+    var prev = first;
+    for (var i = 0; i < days.length; i++) {
+      var n = cDayNum(days[i].ymd), gap = n - prev;
+      if (gap < 0 || gap > 63 || (i > 0 && gap === 0)) return null;
+      prev = n;
+      var mask = new Array(C_SLOTS + 1).join("0").split("");
+      for (var j = 0; j < days[i].times.length; j++) {
+        var t = days[i].times[j];
+        var m = +t.slice(0, 2) * 60 + +t.slice(2, 4) - C_FIRST;
+        if (m < 0 || m % 30 || m / 30 >= C_SLOTS) return null;
+        mask[m / 30] = "1";
+      }
+      bits += cBits(gap, 6) + mask.join("");
+    }
+    var out = "2";
+    for (var k = 0; k < bits.length; k += 6) out += C_ALPHA[parseInt(bits.slice(k, k + 6), 2)];
+    return out + cCheck(out);
+  }
+
+  // code → { duration, expiry, chairs, channel, days } or { error }.
+  function decodeCode(code) {
+    if (!/^2[A-Za-z0-9_-]{11,}$/.test(code) || (code.length - 6) % 6 !== 0) return { error: "invalid" };
+    var body = code.slice(0, -1);
+    if (cCheck(body) !== code.slice(-1)) return { error: "invalid" };
+    var bits = "";
+    for (var i = 1; i < body.length; i++) bits += cBits(C_ALPHA.indexOf(body[i]), 6);
+    var di = parseInt(bits.slice(0, 3), 2), ci = parseInt(bits.slice(3, 5), 2), ni = parseInt(bits.slice(5, 7), 2);
+    if (di >= C_DUR.length || ni >= C_CHAN.length) return { error: "invalid" };
+    var day = parseInt(bits.slice(12, 24), 2), days = [];
+    for (var p = 24; p + 36 <= bits.length; p += 36) {
+      day += parseInt(bits.slice(p, p + 6), 2);
+      var times = [];
+      for (var s = 0; s < C_SLOTS; s++) {
+        if (bits[p + 6 + s] === "1") {
+          var m = C_FIRST + s * 30;
+          times.push(String(Math.floor(m / 60)).padStart(2, "0") + String(m % 60).padStart(2, "0"));
+        }
+      }
+      days.push({ ymd: cYmd(day), times: times });
+    }
+    if (!days.length) return { error: "invalid" };
+    return { duration: C_DUR[di], expiry: days[days.length - 1].ymd, chairs: C_CHAIRS[ci], channel: C_CHAN[ni], days: days };
+  }
+
   // Returns { duration, expiry, chairs, channel, days: [{ ymd, times: [hhmm] }] } or { error }.
   function decode(hash) {
-    var p = new URLSearchParams((hash || "").replace(/^#/, ""));
+    var h = (hash || "").replace(/^#/, "");
+    if (h.charAt(0) === "2") return decodeCode(h);
+    var p = new URLSearchParams(h);
     if (p.get("v") !== "1") return { error: "invalid" };
     var duration = parseInt(p.get("d"), 10);
     var expiry = p.get("e");
@@ -63,6 +148,8 @@
   }
 
   function encode(o) {
+    var code = encodeCode(o);
+    if (code) return "#" + code;
     var s = o.days
       .filter(function (d) { return d.times.length; })
       .map(function (d) { return d.ymd + "-" + d.times.join("."); })
@@ -71,7 +158,7 @@
   }
 
   window.Termini = {
-    decode: decode, encode: encode, formatDay: formatDay, formatDayShort: formatDayShort, formatTime: formatTime,
+    decode: decode, encode: encode, encodeCode: encodeCode, decodeCode: decodeCode, formatDay: formatDay, formatDayShort: formatDayShort, formatTime: formatTime,
     addMinutes: addMinutes, ymdToDate: ymdToDate, dateToYmd: dateToYmd, pad: pad
   };
 })();

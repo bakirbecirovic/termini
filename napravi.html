@@ -62,7 +62,7 @@
   </div>
 </main>
 
-<script src="common.js?v=6"></script>
+<script src="common.js?v=7"></script>
 <script>
 (function () {
   var T = window.Termini, $ = function (id) { return document.getElementById(id); };
@@ -107,7 +107,7 @@
     if (!$("exp").value) { $("err").textContent = "Upišite do kada link važi."; return; }
     days.sort(function (a, b) { return a.ymd < b.ymd ? -1 : 1; });
     var hash = T.encode({ duration: +$("dur").value, chairs: $("chairs").value, channel: $("chan").value, expiry: $("exp").value.replace(/-/g, ""), days: days });
-    var link = new URL("index.html", location.href.split("#")[0]).href + hash;
+    var link = new URL("./", location.href.split("#")[0]).href + hash;
     $("link").value = link;
     $("open").href = link;
     $("out").style.display = "block";
