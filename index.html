@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Zakazivanje termina</title>
+<meta property="og:title" content="Zakazivanje termina">
+<meta property="og:description" content="Izaberite termin koji vam odgovara.">
+<style>
+  :root { --c: #2f6fdb; --bg: #f5f7fb; --text: #1e293b; --muted: #64748b; --line: #e2e8f0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+         background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.4; }
+  main { max-width: 480px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .day { font-weight: 600; margin: 0 0 10px; text-transform: capitalize; }
+  .slots { display: flex; flex-wrap: wrap; gap: 8px; }
+  .slot { border: 1px solid var(--c); color: var(--c); background: #fff; border-radius: 10px;
+          padding: 10px 14px; font-size: 16px; min-width: 76px; cursor: pointer; }
+  .slot.sel { background: var(--c); color: #fff; }
+  label { display: block; font-size: 14px; color: var(--muted); margin: 12px 0 4px; }
+  input[type=text], input[type=tel] { width: 100%; padding: 12px; font-size: 16px; border: 1px solid var(--line); border-radius: 10px; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; color: var(--text); font-size: 14px; }
+  .consent input { width: 22px; height: 22px; flex: none; margin: 0; }
+  .btn { display: block; width: 100%; margin-top: 18px; padding: 14px; font-size: 17px; font-weight: 600;
+         border: 0; border-radius: 12px; background: var(--c); color: #fff; cursor: pointer; }
+  .btn.wa { background: #1fa855; }
+  .btn.sec { background: #fff; color: var(--c); border: 1px solid var(--c); }
+  .btn:disabled { opacity: .45; }
+  .chosen { background: #eef4ff; border-radius: 10px; padding: 10px 12px; margin-bottom: 4px; }
+  .err { color: #b91c1c; font-size: 14px; margin-top: 10px; }
+  .note { color: var(--muted); font-size: 14px; margin-top: 12px; }
+  textarea { width: 100%; min-height: 150px; padding: 10px; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Zakazivanje termina</h1>
+  <p class="sub" id="subtitle"></p>
+
+  <div id="message" class="card hidden"></div>
+
+  <div id="pick" class="hidden"></div>
+
+  <form id="form" class="card hidden" novalidate>
+    <div class="chosen" id="chosen"></div>
+    <label for="fname">Ime</label>
+    <input id="fname" type="text" autocomplete="given-name" maxlength="40">
+    <label for="lname">Prezime</label>
+    <input id="lname" type="text" autocomplete="family-name" maxlength="40">
+    <label for="phone">Broj telefona</label>
+    <input id="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="npr. 061 123 456">
+    <div class="consent">
+      <input id="consent" type="checkbox">
+      <span id="consentText"></span>
+    </div>
+    <div class="err hidden" id="formErr"></div>
+    <button class="btn" id="submit" type="submit">Pošalji zahtjev</button>
+    <p class="note">Termin postaje važeći tek kada vam ga potvrdimo porukom.</p>
+  </form>
+
+  <div id="done" class="card hidden">
+    <div id="doneWa" class="hidden">
+      <p><strong>Otvara se WhatsApp s vašom porukom.</strong> U WhatsAppu pritisnite <strong>Pošalji</strong>.</p>
+      <p class="note">Ako se WhatsApp nije otvorio, kopirajte poruku ispod i pošaljite je u našem razgovoru.</p>
+      <button class="btn wa" id="openWa" type="button">Otvori WhatsApp ponovo</button>
+    </div>
+    <div id="doneCopy" class="hidden">
+      <p><strong>Još jedan korak:</strong> kopirajte poruku i zalijepite je u naš razgovor na <span id="chName"></span>.</p>
+    </div>
+    <textarea id="msgText" readonly></textarea>
+    <button class="btn" id="copy" type="button">Kopiraj poruku</button>
+    <div class="note hidden" id="copied">Poruka je kopirana. Vratite se u naš razgovor i zalijepite je.</div>
+    <button class="btn sec" id="back" type="button">Izaberi drugi termin</button>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  var cfg = window.TERMINI_CONFIG, T = window.Termini;
+  var $ = function (id) { return document.getElementById(id); };
+  var CH_NAMES = { ig: "Instagramu", fb: "Messengeru" };
+  var data, chosen = null, waUrl = "";
+
+  $("title").textContent = "Zakazivanje termina — " + cfg.doctorName;
+  $("consentText").textContent = cfg.consentText;
+
+  function show(id, on) { $(id).classList.toggle("hidden", !on); }
+  function showMessage(text) { $("message").textContent = text; show("message", true); show("pick", false); show("form", false); }
+
+  function nowParts() {
+    var n = new Date();
+    return { ymd: T.dateToYmd(n), hhmm: T.pad(n.getHours()) + T.pad(n.getMinutes()) };
+  }
+
+  function render() {
+    data = T.decode(location.hash);
+    if (data.error) { showMessage("Link nije ispravan. Javite nam se u razgovoru i poslat ćemo vam novi."); return; }
+    var now = nowParts();
+    if (now.ymd > data.expiry) { showMessage("Ovaj link je istekao. Javite nam se u razgovoru i poslat ćemo vam nove termine."); return; }
+
+    $("subtitle").textContent = "Trajanje termina: " + data.duration + " min. Izaberite termin koji vam odgovara.";
+    var pick = $("pick");
+    pick.innerHTML = "";
+    var count = 0;
+    data.days.forEach(function (day) {
+      var times = day.times.filter(function (t) { return day.ymd > now.ymd || (day.ymd === now.ymd && t > now.hhmm); });
+      if (!times.length || day.ymd > data.expiry) return;
+      var card = document.createElement("div");
+      card.className = "card";
+      var h = document.createElement("p");
+      h.className = "day";
+      h.textContent = T.formatDay(day.ymd);
+      card.appendChild(h);
+      var box = document.createElement("div");
+      box.className = "slots";
+      times.forEach(function (t) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "slot";
+        b.textContent = T.formatTime(t);
+        b.onclick = function () { select(day.ymd, t, b); };
+        box.appendChild(b);
+        count++;
+      });
+      card.appendChild(box);
+      pick.appendChild(card);
+    });
+    if (!count) { showMessage("Trenutno nema slobodnih termina u ovom linku. Javite nam se u razgovoru."); return; }
+    show("message", false);
+    show("pick", true);
+  }
+
+  function select(ymd, t, btn) {
+    chosen = { ymd: ymd, t: t };
+    Array.prototype.forEach.call(document.querySelectorAll(".slot.sel"), function (x) { x.classList.remove("sel"); });
+    btn.classList.add("sel");
+    $("chosen").textContent = "Izabrani termin: " + T.formatDay(chosen.ymd) + " u " + T.formatTime(chosen.t) +
+      " (" + data.duration + " min)";
+    show("form", true);
+    $("form").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function clean(s) { return s.replace(/\s+/g, " ").trim(); }
+
+  function buildMessage(fname, lname, phone) {
+    var n = new Date();
+    var today = T.pad(n.getDate()) + "." + T.pad(n.getMonth() + 1) + "." + n.getFullYear() + ".";
+    var end = T.addMinutes(chosen.t, data.duration);
+    return [
+      "Zahtjev za termin",
+      "Termin: " + T.formatDay(chosen.ymd) + " " + T.formatTime(chosen.t) + "–" + T.formatTime(end) + " (" + data.duration + " min)",
+      "Ime i prezime: " + fname + " " + lname,
+      "Telefon: " + phone,
+      "Saglasnost za obradu podataka: DA (" + today + ")",
+      "Kod: ZT1-" + chosen.ymd + "-" + chosen.t + "-" + data.duration
+    ].join("\n");
+  }
+
+  $("form").onsubmit = function (e) {
+    e.preventDefault();
+    var fname = clean($("fname").value), lname = clean($("lname").value), phone = clean($("phone").value);
+    var err = "";
+    if (!chosen) err = "Izaberite termin.";
+    else if (!fname || !lname) err = "Upišite ime i prezime.";
+    else if ((phone.match(/\d/g) || []).length < 6) err = "Upišite ispravan broj telefona.";
+    else if (!$("consent").checked) err = "Za slanje zahtjeva potrebna je vaša saglasnost.";
+    $("formErr").textContent = err;
+    show("formErr", !!err);
+    if (err) return;
+
+    var msg = buildMessage(fname, lname, phone);
+    $("msgText").value = msg;
+    show("copied", false);
+    show("form", false);
+    show("pick", false);
+    show("done", true);
+    window.scrollTo(0, 0);
+
+    if (data.channel === "wa") {
+      waUrl = "https://wa.me/" + cfg.whatsappNumber + "?text=" + encodeURIComponent(msg);
+      show("doneWa", true); show("doneCopy", false);
+      window.location.href = waUrl;
+    } else {
+      $("chName").textContent = CH_NAMES[data.channel];
+      show("doneWa", false); show("doneCopy", true);
+    }
+  };
+
+  $("openWa").onclick = function () { if (waUrl) window.location.href = waUrl; };
+
+  $("copy").onclick = function () {
+    var ta = $("msgText"), text = ta.value;
+    function fallback() {
+      ta.removeAttribute("readonly"); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.setAttribute("readonly", "");
+      show("copied", true);
+      if (!ok) $("copied").textContent = "Označite tekst iznad, kopirajte ga i zalijepite u naš razgovor.";
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { show("copied", true); }, fallback);
+    } else { fallback(); }
+  };
+
+  $("back").onclick = function () {
+    show("done", false);
+    chosen = null;
+    render();
+  };
+
+  window.addEventListener("hashchange", render);
+  render();
+})();
+</script>
+</body>
+</html>

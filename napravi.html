@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Napravi link (test)</title>
+<style>
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f5f7fb; color: #1e293b; }
+  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 20px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; color: #64748b; margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .row { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 8px; }
+  .row > div { flex: 1; }
+  .row .date { flex: 0 0 160px; }
+  button { padding: 10px 14px; font-size: 15px; border-radius: 8px; border: 1px solid #2f6fdb; background: #fff; color: #2f6fdb; cursor: pointer; }
+  button.main { background: #2f6fdb; color: #fff; width: 100%; margin-top: 12px; padding: 12px; }
+  .note { color: #64748b; font-size: 13px; }
+  .err { color: #b91c1c; font-size: 14px; }
+  a { word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Napravi link sa slobodnim terminima (test)</h1>
+  <p class="note">Samo za test, dok dugme u DentalAppu ne postoji. Ova stranica ništa ne šalje i ništa ne čuva.</p>
+
+  <div class="card">
+    <label for="dur">Trajanje termina</label>
+    <select id="dur">
+      <option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option>
+      <option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option>
+    </select>
+    <label for="ch">Gdje se dopisujete s pacijentom</label>
+    <select id="ch">
+      <option value="wa">WhatsApp</option><option value="ig">Instagram</option><option value="fb">Messenger</option>
+    </select>
+    <label for="exp">Link važi do (uključivo)</label>
+    <input id="exp" type="date">
+  </div>
+
+  <div class="card">
+    <div id="rows"></div>
+    <button type="button" id="addRow">+ Dodaj dan</button>
+    <p class="note">Vremena upišite razdvojena razmakom, npr. <em>10:00 10:30 14:00</em>.</p>
+  </div>
+
+  <button class="main" type="button" id="make">Napravi link</button>
+  <p class="err" id="err"></p>
+
+  <div class="card" id="out" style="display:none">
+    <label>Link</label>
+    <textarea id="link" rows="4" readonly></textarea>
+    <button type="button" id="copy">Kopiraj link</button>
+    <p><a id="open" href="#" target="_blank" rel="noopener">Otvori link za provjeru</a></p>
+  </div>
+</main>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  var T = window.Termini, $ = function (id) { return document.getElementById(id); };
+  function iso(d) { return d.getFullYear() + "-" + T.pad(d.getMonth() + 1) + "-" + T.pad(d.getDate()); }
+  var in7 = new Date(); in7.setDate(in7.getDate() + 7);
+  $("exp").value = iso(in7);
+
+  function addRow(dateVal, timesVal) {
+    var r = document.createElement("div");
+    r.className = "row";
+    r.innerHTML = '<div class="date"><label>Dan</label><input type="date" class="d"></div>' +
+                  '<div><label>Vremena</label><input type="text" class="t" placeholder="10:00 10:30 14:00"></div>' +
+                  '<button type="button" class="x" title="Ukloni">×</button>';
+    r.querySelector(".d").value = dateVal || "";
+    r.querySelector(".t").value = timesVal || "";
+    r.querySelector(".x").onclick = function () { r.remove(); };
+    $("rows").appendChild(r);
+  }
+  var t1 = new Date(); t1.setDate(t1.getDate() + 1);
+  var t2 = new Date(); t2.setDate(t2.getDate() + 2);
+  addRow(iso(t1), "09:00 10:30 14:00");
+  addRow(iso(t2), "11:00 15:30");
+  $("addRow").onclick = function () { addRow(); };
+
+  $("make").onclick = function () {
+    $("err").textContent = "";
+    var days = [], bad = "";
+    Array.prototype.forEach.call(document.querySelectorAll("#rows .row"), function (r) {
+      var d = r.querySelector(".d").value, t = r.querySelector(".t").value.trim();
+      if (!d && !t) return;
+      if (!d) { bad = "Svaki red mora imati dan."; return; }
+      var times = t.split(/[\s,;]+/).filter(Boolean).map(function (x) {
+        var m = /^(\d{1,2})[:.]?(\d{2})$/.exec(x);
+        if (!m || +m[1] > 23 || +m[2] > 59) { bad = "Neispravno vrijeme: " + x; return null; }
+        return T.pad(+m[1]) + m[2];
+      }).filter(Boolean);
+      times = times.filter(function (x, i) { return times.indexOf(x) === i; }).sort();
+      if (times.length) days.push({ ymd: d.replace(/-/g, ""), times: times });
+    });
+    if (bad) { $("err").textContent = bad; return; }
+    if (!days.length) { $("err").textContent = "Dodajte bar jedan dan s vremenima."; return; }
+    if (!$("exp").value) { $("err").textContent = "Upišite do kada link važi."; return; }
+    days.sort(function (a, b) { return a.ymd < b.ymd ? -1 : 1; });
+    var hash = T.encode({ duration: +$("dur").value, channel: $("ch").value, expiry: $("exp").value.replace(/-/g, ""), days: days });
+    var base = location.href.replace(/[#?].*$/, "").replace(/napravi\.html$/, "");
+    var link = base + hash;
+    $("link").value = link;
+    $("open").href = link;
+    $("out").style.display = "block";
+  };
+
+  $("copy").onclick = function () {
+    var ta = $("link");
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(ta.value); }
+    else { ta.select(); document.execCommand("copy"); }
+    $("copy").textContent = "Kopirano";
+    setTimeout(function () { $("copy").textContent = "Kopiraj link"; }, 1500);
+  };
+})();
+</script>
+</body>
+</html>
