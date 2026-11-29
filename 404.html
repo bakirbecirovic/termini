@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Zakazivanje termina</title>
+<script>
+// Some apps (e.g. Viber) open links with "#" turned into "%23", so the slot data ends up in the path
+// and GitHub Pages answers 404. Put the "#" back and go to the real page. Nothing is sent anywhere.
+(function () {
+  var href = location.href;
+  var i = href.search(/%23/i);
+  if (i < 0) return;
+  var before = href.slice(0, i);
+  var after = href.slice(i + 3);
+  try { after = decodeURIComponent(after); } catch (e) {}
+  var base = before.replace(/[^\/]*$/, "");      // folder of the page
+  location.replace(base + "index.html#" + after);
+})();
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f5f7fb;
+         color: #1e293b; margin: 0; padding: 40px 20px; text-align: center; }
+</style>
+</head>
+<body>
+  <p>Stranica nije pronađena.</p>
+  <p>Javite nam se u razgovoru i poslat ćemo vam novi link.</p>
+</body>
+</html>
