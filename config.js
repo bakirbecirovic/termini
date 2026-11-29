@@ -5,7 +5,7 @@ window.TERMINI_CONFIG = {
 
   // WhatsApp number that receives the patient's message.
   // International format, digits only, no "+" and no "00". Example: 38761123456
-  whatsappNumber: "387XXXXXXXX",
+  whatsappNumber: "38762057303",
 
   // Consent text next to the checkbox. DRAFT — must be checked against BiH data protection law before real patients use it.
   consentText:
