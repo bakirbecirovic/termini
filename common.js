@@ -120,9 +120,25 @@
   }
 
   // Returns { duration, expiry, chairs, channel, days: [{ ymd, times: [hhmm] }] } or { error }.
-  function decode(hash) {
+  // Apps add their own parameters to links (e.g. Messenger/Facebook "fbclid", sometimes after the "#"),
+  // or move the part after "#" into the query. Pull out just the slot code and ignore the rest.
+  function findCode(str) {
+    var m = /(?:^|[#?&=\/])(2[A-Za-z0-9_-]{11,})/.exec(str || "");
+    return m ? m[1] : null;
+  }
+
+  function decode(hash, search) {
     var h = (hash || "").replace(/^#/, "");
-    if (h.charAt(0) === "2") return decodeCode(h);
+    var code = findCode(h) || findCode(search);
+    if (code) {
+      // The code may be followed by characters an app glued on; shorten until the check char matches.
+      for (var len = code.length; len >= 12; len--) {
+        if ((len - 6) % 6 !== 0) continue;
+        var r = decodeCode(code.slice(0, len));
+        if (!r.error) return r;
+      }
+      if (!/^v=1/.test(h)) return { error: "invalid" };
+    }
     var p = new URLSearchParams(h);
     if (p.get("v") !== "1") return { error: "invalid" };
     var duration = parseInt(p.get("d"), 10);
