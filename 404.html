@@ -4,11 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Zakazivanje termina</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Termin kod dr. Bakira">
+<meta property="og:description" content="Stomatološka ordinacija „dr. Snežana Vasić“ · Slatina 11, Tuzla. Izaberite termin koji vam odgovara.">
+<meta property="og:image" content="https://bakirbecirovic.github.io/termini/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<title>Termin kod dr. Bakira</title>
 <script>
 // Some apps (e.g. Viber) open links with "#" turned into "%23", so the slot data ends up in the path
 // and GitHub Pages answers 404. Put the "#" back and go to the real page. Nothing is sent anywhere.
 (function () {
+  // Slot code in the path ("…/termini/2AbC…", used for Messenger/Instagram, which drop "?" and "#"):
+  // go to the real page with the code after "#" (stays on this phone, never sent anywhere).
+  var pm = /^(.*\/)(2[A-Za-z0-9_-]{11,})\/?$/.exec(location.pathname);
+  if (pm) { location.replace(location.origin + pm[1] + "#" + pm[2]); return; }
   var href = location.href;
   var i = href.search(/%23/i);
   if (i < 0) return;

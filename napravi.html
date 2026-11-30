@@ -108,8 +108,9 @@
     days.sort(function (a, b) { return a.ymd < b.ymd ? -1 : 1; });
     var hash = T.encode({ duration: +$("dur").value, chairs: $("chairs").value, channel: $("chan").value, expiry: $("exp").value.replace(/-/g, ""), days: days });
     var base = new URL("./", location.href.split("#")[0]).href.split("?")[0];
-    // v2 code goes after "?" (Messenger drops everything after "#"); old v1 fallback stays after "#".
-    var link = base + (hash.charAt(1) === "2" ? "?" + hash.slice(1) : hash);
+    // v2 code: WhatsApp keeps "#" (never sent to any server); Instagram/Messenger/Viber and "not marked"
+    // put the code into the path (Messenger drops "?" and "#"); 404.html turns it back into "#".
+    var link = hash.charAt(1) !== "2" ? base + hash : ($("chan").value === "wa" ? base + hash : base + hash.slice(1));
     $("link").value = link;
     $("open").href = link;
     $("out").style.display = "block";
