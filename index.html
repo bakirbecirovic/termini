@@ -6,6 +6,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
+<script>
+  // Code in the path with a trailing slash ("/2AbC…/"): drop the slash so the scripts load from the right folder.
+  (function () {
+    var m = /^(.*\/2[A-Za-z0-9_-]{11,})\/+$/.exec(location.pathname);
+    if (m) location.replace(m[1] + location.search + location.hash);
+  })();
+</script>
 <title>Termin kod dr. Bakira — Stomatološka ordinacija „dr. Snežana Vasić“</title>
 <meta name="description" content="Stomatološka ordinacija „dr. Snežana Vasić“ · Slatina 11, Tuzla. Izaberite termin koji vam odgovara.">
 <meta property="og:type" content="website">
@@ -170,8 +177,8 @@
   </div>
 </main>
 
-<script src="config.js?v=8"></script>
-<script src="common.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="common.js?v=9"></script>
 <script>
 (function () {
   var cfg = window.TERMINI_CONFIG, T = window.Termini;
@@ -259,7 +266,7 @@
   }
 
   function render() {
-    data = T.decode(location.hash, location.search);
+    data = T.decode(location.hash, location.search, location.pathname);
     chosen = null;
     show("form", false); show("done", false);
     if (data.error) { showMessage("Link nije ispravan. Javite nam se u razgovoru i poslat ćemo vam novi."); return; }

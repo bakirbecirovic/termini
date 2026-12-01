@@ -1,0 +1,3 @@
+# Netlify: any address that is not a real file shows the slot page (code in the path, e.g. /2AbC...).
+# Real files (index.html, common.js, config.js, og.jpg, 404.html, napravi.html) are served as they are.
+/*    /index.html    200

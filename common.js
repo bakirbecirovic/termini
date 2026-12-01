@@ -127,9 +127,11 @@
     return m ? m[1] : null;
   }
 
-  function decode(hash, search) {
+  function decode(hash, search, path) {
     var h = (hash || "").replace(/^#/, "");
-    var code = findCode(h) || findCode(search);
+    var p = path || "";
+    try { p = decodeURIComponent(p); } catch (e) {}
+    var code = findCode(h) || findCode(search) || findCode(p);
     if (code) {
       // The code may be followed by characters an app glued on; shorten until the check char matches.
       for (var len = code.length; len >= 12; len--) {
