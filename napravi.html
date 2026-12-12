@@ -56,7 +56,7 @@
       <option value="">Nije označeno (none)</option>
     </select>
     <label for="hours">Važi još (sati)</label>
-    <input id="hours" type="number" step="any" value="48">
+    <input id="hours" type="number" step="any" value="24">
     <p class="note">Rok se zaokružuje naviše na četvrt sata. 0 znači da link ističe za najviše 15 min; za već istekao link upišite npr. -1.</p>
   </div>
 
@@ -138,8 +138,8 @@
     $("linkLocal").value = local;
     $("openLocal").href = local;
     $("linkLive").value = live;
-    $("expInfo").textContent = "Ponuda važi do " + exp.getDate() + ". " + (exp.getMonth() + 1) + ". " + exp.getFullYear() + ". u " +
-      T.pad(exp.getHours()) + ":" + T.pad(exp.getMinutes()) + (exp.getTime() < Date.now() ? " (već istekao)" : "") + ".";
+    $("expInfo").textContent = "Odabrati termin je moguće do: " + exp.getDate() + ". " + (exp.getMonth() + 1) + ". " + exp.getFullYear() + ". u " +
+      T.pad(exp.getHours()) + ":" + T.pad(exp.getMinutes()) + (exp.getTime() < Date.now() ? " (već istekao)" : "");
     $("out").style.display = "block";
   };
 

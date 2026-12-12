@@ -1,7 +1,7 @@
 // Shared helpers for the slot link: format of the slot code (in the path, after "#" or in the query).
 // v3 (current, made by DentalApp): "3" + header + days + check char, base64url. Carries duration, allowed
 //   chairs, channel ("wa" WhatsApp, "dm" Instagram/Messenger, "viber", "sms" or none) and an exact expiry
-//   time (expiresAt, ms; the offer is valid 48 hours from sending, rounded up to the quarter hour).
+//   time (expiresAt, ms; the offer is valid 24 hours from sending, rounded up to the quarter hour).
 // v2 (older compact code, still read): "2" + …; channel none / wa / dm; valid until the end of the last day.
 // v1 (oldest links, still read): #v=1&d=30&e=20261210&s=20261203-1000.1030_20261204-0900
 //   v = format version, d = duration in minutes, e = last valid day (YYYYMMDD),
@@ -72,7 +72,7 @@ var C_EPOCH = Date.UTC(2026, 0, 1);
 var C_FIRST = 7 * 60, C_SLOTS = 30;
 var C_QUARTER = 900000, C_QMAX = 1048575;
 var CODE_CHANNELS = ["wa", "dm", "viber", "sms"];
-var OFFER_HOURS = 48;
+var OFFER_HOURS = 24;
 
 function cDayNum(ymd) {
   return Math.round((Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8)) - C_EPOCH) / 86400000);

@@ -343,7 +343,7 @@
 
   // ── Expired / invalid / empty ──
   // dm → back to the chat; viber → Viber chat; wa, no channel and "sms" (no longer offered) → WhatsApp.
-  var MSG_TEXT = "Poštovani, ponuda termina je istekla. Molim nove termine.";
+  var MSG_TEXT = "Poštovani, link za izbor termina je istekao. Molim nove termine.";
   function showMessage(title, text, channel) {
     $("msgTitle").textContent = title;
     $("msgText").textContent = text;
@@ -400,9 +400,9 @@
   function expiryLabel() {
     if (data.expiresAt) {
       var d = new Date(data.expiresAt);
-      return "Ponuda važi do " + d.getDate() + ". " + (d.getMonth() + 1) + ". u " + T.pad(d.getHours()) + ":" + T.pad(d.getMinutes());
+      return "Odabrati termin je moguće do: " + d.getDate() + ". " + (d.getMonth() + 1) + ". u " + T.pad(d.getHours()) + ":" + T.pad(d.getMinutes());
     }
-    return "Ponuda važi do " + (+data.expiry.slice(6, 8)) + ". " + (+data.expiry.slice(4, 6)) + ".";
+    return "Odabrati termin je moguće do: " + (+data.expiry.slice(6, 8)) + ". " + (+data.expiry.slice(4, 6)) + ".";
   }
 
   function render() {
@@ -412,8 +412,7 @@
     if (data.error) { showMessage("Link nije ispravan", "Javite se ordinaciji i poslat ćemo Vam novi.", null); return; }
     var now = nowParts();
     var expired = data.expiresAt ? Date.now() > data.expiresAt : now.ymd > data.expiry;
-    var expiredText = "Termini iz ove poruke više nisu dostupni. Javite se ordinaciji za nove termine.";
-    if (expired) { showMessage("Ponuda termina je istekla", expiredText, ch); return; }
+    if (expired) { showMessage("Link je istekao", "Vrijeme za izbor termina je prošlo. Javite se ordinaciji i poslat ćemo Vam nove termine.", ch); return; }
     days = [];
     for (var i = 0; i < data.days.length; i++) {
       var day = data.days[i], times = [];
@@ -423,7 +422,7 @@
       }
       if (times.length) days.push({ ymd: day.ymd, times: times });
     }
-    if (!days.length) { showMessage("Nema više slobodnih termina u ovoj ponudi", expiredText, ch); return; }
+    if (!days.length) { showMessage("Nema više slobodnih termina u ovom linku", "Svi termini iz ovog linka su prošli. Javite se ordinaciji i poslat ćemo Vam nove termine.", ch); return; }
     $("durChip").textContent = "Trajanje " + data.duration + " min";
     $("expChip").textContent = expiryLabel();
     renderSlots();
