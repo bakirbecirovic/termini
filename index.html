@@ -152,11 +152,6 @@
   .msgbox .m-first { font-weight: 700; }
   .msgbox .m-code { font-weight: 700; color: var(--brand-cobalt); }
   .over { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
-  .others-l { margin: 16px 0 8px; color: var(--text-2); font-size: 15px; }
-  .others { display: flex; flex-wrap: wrap; gap: 8px; }
-  .opt { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--line);
-         border-radius: 12px; background: var(--white); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
-  .opt svg { width: 20px; height: 20px; color: var(--brand-cobalt); }
   .note { margin: 12px 0 0; color: var(--text-2); font-size: 15px; }
   .note.ok { color: var(--brand-cobalt); font-weight: 600; }
   .hint { background: var(--arctic-pale); color: var(--brand-cobalt); border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 15px; font-weight: 600; }
@@ -189,7 +184,7 @@
       <span class="circle" data-icon="clock"></span>
       <h2 id="msgTitle"></h2>
       <p id="msgText"></p>
-      <button class="btn" id="msgBtn" type="button"><span data-icon="mail"></span><span id="msgBtnLbl">Pošalji poruku</span></button>
+      <button class="btn" id="msgBtn" type="button"><span data-icon="mail"></span><span id="msgBtnLbl">Pošaljite poruku</span></button>
       <div class="hint hidden" id="msgHint"></div>
     </div>
   </section>
@@ -207,7 +202,7 @@
     </div>
     <div class="bar">
       <p class="picked hidden" id="picked"></p>
-      <button class="btn" id="next" type="button" disabled><span data-icon="arrow"></span>Nastavi</button>
+      <button class="btn" id="next" type="button" disabled><span data-icon="arrow"></span>Nastavite</button>
     </div>
   </section>
 
@@ -221,7 +216,7 @@
           <p class="sum-day" id="sumDay"></p>
           <p class="sum-time" id="sumTime"></p>
         </div>
-        <button class="link-btn" id="change" type="button">Promijeni</button>
+        <button class="link-btn" id="change" type="button">Promijenite</button>
       </div>
 
       <div class="field">
@@ -250,7 +245,7 @@
       <p class="ferr hidden" id="consentErr">Za slanje zahtjeva potrebna je Vaša saglasnost.</p>
     </div>
     <div class="bar">
-      <button class="btn" id="submit" type="submit"><span data-icon="mail"></span>Pošalji zahtjev</button>
+      <button class="btn" id="submit" type="submit"><span data-icon="mail"></span>Pošaljite zahtjev</button>
     </div>
   </form>
 
@@ -262,10 +257,8 @@
       <p class="lead">Pošaljite ovu poruku ordinaciji. Termin je rezervisan tek kad Vam ordinacija potvrdi.</p>
       <div class="msgbox" id="msgBox"></div>
 
-      <p class="over">Pošalji preko</p>
+      <p class="over">Pošaljite preko</p>
       <div id="primary"></div>
-      <p class="others-l hidden" id="othersLbl">Ili pošaljite preko:</p>
-      <div class="others" id="others"></div>
       <p class="note hidden" id="copied"></p>
       <div class="hint hidden" id="closeHint"></div>
 
@@ -331,7 +324,6 @@
   // ── Links to the clinic ──
   function waLink(text) { return "https://wa.me/" + num + "?text=" + encodeURIComponent(text); }
   function viberLink() { return "viber://chat?number=%2B" + num; }
-  function smsLink(text) { return "sms:+" + num + "?&body=" + encodeURIComponent(text); }
   function go(url) { window.location.href = url; }
 
   // Try to close the page; browsers usually refuse for pages opened from a chat, so show how to go back instead.
@@ -350,16 +342,16 @@
   }
 
   // ── Expired / invalid / empty ──
+  // dm → back to the chat; viber → Viber chat; wa, no channel and "sms" (no longer offered) → WhatsApp.
   var MSG_TEXT = "Poštovani, ponuda termina je istekla. Molim nove termine.";
   function showMessage(title, text, channel) {
     $("msgTitle").textContent = title;
     $("msgText").textContent = text;
     show("msgHint", false);
-    $("msgBtnLbl").textContent = channel === "dm" ? "Vrati se u razgovor" : "Pošalji poruku";
+    $("msgBtnLbl").textContent = channel === "dm" ? "Vratite se u razgovor" : "Pošaljite poruku";
     $("msgBtn").onclick = function () {
       if (channel === "dm") closePage("msgHint");
       else if (channel === "viber") go(viberLink());
-      else if (channel === "sms") go(smsLink(MSG_TEXT));
       else go(waLink(MSG_TEXT));
     };
     screen("sMsg");
@@ -510,8 +502,8 @@
   var OPT = {
     wa: { label: "WhatsApp", icon: "phone" },
     viber: { label: "Viber", icon: "phone" },
-    sms: { label: "SMS", icon: "chat" },
-    copy: { label: "Kopiraj", icon: "copy" }
+    copy: { label: "Kopirajte poruku", icon: "copy" },
+    back: { label: "Vratite se u razgovor", icon: "back" }
   };
 
   function note(text) {
@@ -553,8 +545,8 @@
 
   function act(kind) {
     if (kind === "wa") go(waLink(message));
-    else if (kind === "sms") go(smsLink(message));
     else if (kind === "copy") doCopy();
+    else if (kind === "back") closePage("closeHint");
     else if (kind === "viber") {
       copyText(function (ok) {
         note(ok ? "Poruka je kopirana — u Viberu je zalijepite i pošaljite." : "Označite tekst poruke iznad i kopirajte ga, pa ga u Viberu zalijepite i pošaljite.");
@@ -563,55 +555,31 @@
     }
   }
 
-  function bigButton(kind, label, secondary) {
+  function bigButton(kind, secondary) {
     var b = document.createElement("button");
     b.type = "button";
     b.className = "btn" + (secondary ? " btn-sec" : "");
-    b.innerHTML = svg(kind === "back" ? "back" : OPT[kind].icon) + "<span></span>";
-    b.lastChild.textContent = label;
+    b.innerHTML = svg(OPT[kind].icon) + "<span></span>";
+    b.lastChild.textContent = OPT[kind].label;
+    b.onclick = function () { act(kind); };
     return b;
   }
 
+  // Only the channel the link came through + copy:
+  // Instagram/Facebook in-app browser or dm → Kopirajte poruku + Vratite se u razgovor;
+  // viber → Viber + Kopirajte poruku; wa, no channel (v1/v2) and "sms" (no longer offered) → WhatsApp + Kopirajte poruku.
   function renderSend() {
     var ch = data.channel || null;
-    var primary = inMetaApp ? "copy" : ch === "viber" ? "viber" : ch === "sms" ? "sms" : ch === "dm" ? "copy" : "wa";
-    var copyBig = !ch && !inMetaApp;          // no channel (v1/v2): WhatsApp + Kopiraj, as before
+    var pair;
+    if (inMetaApp || ch === "dm") pair = ["copy", "back"];
+    else if (ch === "viber") pair = ["viber", "copy"];
+    else pair = ["wa", "copy"];
     var box = $("primary");
     box.innerHTML = "";
-    var b = bigButton(primary, primary === "copy" ? "Kopiraj poruku" : OPT[primary].label, false);
-    b.onclick = function () { act(primary); };
-    box.appendChild(b);
-    if (copyBig) {
-      var c = bigButton("copy", "Kopiraj poruku", true);
-      c.onclick = function () { act("copy"); };
-      box.appendChild(c);
-    }
-    if (primary === "copy") {
-      var back = bigButton("back", "Vrati se u razgovor", true);
-      back.onclick = function () { closePage("closeHint"); };
-      box.appendChild(back);
-    }
-    var others = $("others");
-    others.innerHTML = "";
-    var order = ["wa", "viber", "sms", "copy"];
-    for (var i = 0; i < order.length; i++) {
-      var k = order[i];
-      if (k === primary || (k === "copy" && copyBig)) continue;
-      others.appendChild(optButton(k));
-    }
-    show("othersLbl", others.children.length > 0);
+    box.appendChild(bigButton(pair[0], false));
+    box.appendChild(bigButton(pair[1], true));
     show("copied", false);
     show("closeHint", false);
-  }
-
-  function optButton(k) {
-    var o = document.createElement("button");
-    o.type = "button";
-    o.className = "opt";
-    o.innerHTML = svg(OPT[k].icon) + "<span></span>";
-    o.lastChild.textContent = OPT[k].label;
-    o.onclick = function () { act(k); };
-    return o;
   }
 
   $("back").onclick = function () { renderSlots(); screen("s1"); };
