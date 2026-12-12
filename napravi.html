@@ -6,26 +6,37 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Napravi link (test)</title>
 <style>
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f5f7fb; color: #1e293b; }
+  :root {
+    --brand-cobalt: #1b3a8c;
+    --white: #ffffff;
+    --page: #f6f7f9;
+    --line: #cdd3db;
+    --text: #151b26;
+    --text-2: #5b6573;
+    --danger: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--page); color: var(--text); }
   main { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font-size: 20px; }
-  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-  label { display: block; font-size: 13px; color: #64748b; margin: 10px 0 4px; }
-  input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border: 1px solid #e2e8f0; border-radius: 8px; }
+  h2 { font-size: 15px; margin: 4px 0 0; }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; color: var(--text-2); margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; padding: 10px; font: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--text); }
   .row { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 8px; }
   .row > div { flex: 1; }
   .row .date { flex: 0 0 160px; }
-  button { padding: 10px 14px; font-size: 15px; border-radius: 8px; border: 1px solid #2f6fdb; background: #fff; color: #2f6fdb; cursor: pointer; }
-  button.main { background: #2f6fdb; color: #fff; width: 100%; margin-top: 12px; padding: 12px; }
-  .note { color: #64748b; font-size: 13px; }
-  .err { color: #b91c1c; font-size: 14px; }
-  a { word-break: break-all; }
+  button { padding: 10px 14px; font-size: 15px; border-radius: 8px; border: 1px solid var(--brand-cobalt); background: var(--white); color: var(--brand-cobalt); cursor: pointer; }
+  button.main { background: var(--brand-cobalt); color: var(--white); width: 100%; margin-top: 12px; padding: 12px; }
+  .note { color: var(--text-2); font-size: 13px; }
+  .err { color: var(--danger); font-size: 14px; }
+  a { color: var(--brand-cobalt); word-break: break-all; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Napravi link sa slobodnim terminima (test)</h1>
-  <p class="note">Samo za test, dok dugme u DentalAppu ne postoji. Ova stranica ništa ne šalje i ništa ne čuva.</p>
+  <h1>Napravi link sa slobodnim terminima (test, v3)</h1>
+  <p class="note">Samo za lokalni test. Ova stranica ništa ne šalje i ništa ne čuva.</p>
 
   <div class="card">
     <label for="dur">Trajanje termina</label>
@@ -33,42 +44,49 @@
       <option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option>
       <option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option>
     </select>
-    <label for="chan">Gdje se dopisujete s pacijentom</label>
-    <select id="chan">
-      <option value="wa">WhatsApp</option><option value="dm">Instagram / Messenger / Viber</option><option value="">Nije označeno (obje opcije)</option>
-    </select>
     <label for="chairs">Stolice</label>
     <select id="chairs">
-      <option value="12">Obje</option><option value="1">Stolica 1</option><option value="2">Stolica 2</option>
+      <option value="12">Obje</option><option value="1">Stolica 1</option><option value="2">Stolica 2</option><option value="">Nije označeno</option>
     </select>
-    <label for="exp">Link važi do (uključivo)</label>
-    <input id="exp" type="date">
+    <label for="chan">Kanal (gdje se dopisujete s pacijentom)</label>
+    <select id="chan">
+      <option value="wa">WhatsApp (wa)</option>
+      <option value="dm">Instagram / Messenger (dm)</option>
+      <option value="viber">Viber (viber)</option>
+      <option value="sms">SMS (sms)</option>
+      <option value="">Nije označeno (none)</option>
+    </select>
+    <label for="hours">Važi još (sati)</label>
+    <input id="hours" type="number" step="any" value="48">
+    <p class="note">Rok se zaokružuje naviše na četvrt sata. 0 znači da link ističe za najviše 15 min; za već istekao link upišite npr. -1.</p>
   </div>
 
   <div class="card">
     <div id="rows"></div>
     <button type="button" id="addRow">+ Dodaj dan</button>
-    <p class="note">Vremena upišite razdvojena razmakom, npr. <em>10:00 10:30 14:00</em>.</p>
+    <p class="note">Vremena upišite razdvojena razmakom, npr. <em>10:00 10:30 14:00</em> (samo :00 ili :30, od 07:00 do 21:30).</p>
   </div>
 
   <button class="main" type="button" id="make">Napravi link</button>
   <p class="err" id="err"></p>
 
   <div class="card" id="out" style="display:none">
-    <label>Link</label>
-    <textarea id="link" rows="4" readonly></textarea>
-    <button type="button" id="copy">Kopiraj link</button>
-    <p><a id="open" href="#" target="_blank" rel="noopener">Otvori link za provjeru</a></p>
+    <h2>Lokalno (ovaj folder)</h2>
+    <textarea id="linkLocal" rows="3" readonly></textarea>
+    <p><a id="openLocal" href="#" target="_blank" rel="noopener">Otvori lokalni link</a></p>
+    <h2>Netlify</h2>
+    <textarea id="linkLive" rows="3" readonly></textarea>
+    <button type="button" id="copy">Kopiraj Netlify link</button>
+    <p class="note" id="expInfo"></p>
   </div>
 </main>
 
-<script src="common.js?v=9"></script>
+<script src="common.js?v=10"></script>
 <script>
 (function () {
-  var T = window.Termini, $ = function (id) { return document.getElementById(id); };
+  var T = window.Termini;
+  function $(id) { return document.getElementById(id); }
   function iso(d) { return d.getFullYear() + "-" + T.pad(d.getMonth() + 1) + "-" + T.pad(d.getDate()); }
-  var in7 = new Date(); in7.setDate(in7.getDate() + 7);
-  $("exp").value = iso(in7);
 
   function addRow(dateVal, timesVal) {
     var r = document.createElement("div");
@@ -78,7 +96,7 @@
                   '<button type="button" class="x" title="Ukloni">×</button>';
     r.querySelector(".d").value = dateVal || "";
     r.querySelector(".t").value = timesVal || "";
-    r.querySelector(".x").onclick = function () { r.remove(); };
+    r.querySelector(".x").onclick = function () { r.parentNode.removeChild(r); };
     $("rows").appendChild(r);
   }
   var t1 = new Date(); t1.setDate(t1.getDate() + 1);
@@ -89,6 +107,7 @@
 
   $("make").onclick = function () {
     $("err").textContent = "";
+    $("out").style.display = "none";
     var days = [], bad = "";
     Array.prototype.forEach.call(document.querySelectorAll("#rows .row"), function (r) {
       var d = r.querySelector(".d").value, t = r.querySelector(".t").value.trim();
@@ -104,24 +123,33 @@
     });
     if (bad) { $("err").textContent = bad; return; }
     if (!days.length) { $("err").textContent = "Dodajte bar jedan dan s vremenima."; return; }
-    if (!$("exp").value) { $("err").textContent = "Upišite do kada link važi."; return; }
-    days.sort(function (a, b) { return a.ymd < b.ymd ? -1 : 1; });
-    var hash = T.encode({ duration: +$("dur").value, chairs: $("chairs").value, channel: $("chan").value, expiry: $("exp").value.replace(/-/g, ""), days: days });
-    var base = new URL("./", location.href.split("#")[0]).href.split("?")[0];
-    // v2 code: WhatsApp keeps "#" (never sent to any server); Instagram/Messenger/Viber and "not marked"
-    // put the code into the path (Messenger drops "?" and "#"); 404.html turns it back into "#".
-    var link = hash.charAt(1) !== "2" ? base + hash : ($("chan").value === "wa" ? base + hash : base + hash.slice(1));
-    $("link").value = link;
-    $("open").href = link;
+    var hours = parseFloat($("hours").value);
+    if (!isFinite(hours)) { $("err").textContent = "Upišite koliko sati link važi."; return; }
+    var expiresAt = Date.now() + hours * 3600000;
+    var code = T.encodeCode({ duration: +$("dur").value, chairs: $("chairs").value || null, channel: $("chan").value || null,
+                              expiresAt: expiresAt, days: days });
+    if (!code) {
+      $("err").textContent = "Link se ne može napraviti: vremena samo na :00 ili :30 od 07:00 do 21:30, dani najviše 63 dana razmaka, ne prije 2026.";
+      return;
+    }
+    var folder = location.href.split("#")[0].split("?")[0].replace(/[^\/]*$/, "");
+    var local = folder + "index.html#" + code;
+    var live = "https://termin-drbakir.netlify.app/" + code;
+    var exp = new Date(T.decodeCode(code).expiresAt);
+    $("linkLocal").value = local;
+    $("openLocal").href = local;
+    $("linkLive").value = live;
+    $("expInfo").textContent = "Ponuda važi do " + exp.getDate() + ". " + (exp.getMonth() + 1) + ". " + exp.getFullYear() + ". u " +
+      T.pad(exp.getHours()) + ":" + T.pad(exp.getMinutes()) + (exp.getTime() < Date.now() ? " (već istekao)" : "") + ".";
     $("out").style.display = "block";
   };
 
   $("copy").onclick = function () {
-    var ta = $("link");
+    var ta = $("linkLive");
     if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(ta.value); }
     else { ta.select(); document.execCommand("copy"); }
     $("copy").textContent = "Kopirano";
-    setTimeout(function () { $("copy").textContent = "Kopiraj link"; }, 1500);
+    setTimeout(function () { $("copy").textContent = "Kopiraj Netlify link"; }, 1500);
   };
 })();
 </script>

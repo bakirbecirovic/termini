@@ -7,9 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
-  // Code in the path with a trailing slash ("/2AbC…/"): drop the slash so the scripts load from the right folder.
+  // Code in the path with a trailing slash ("/3AbC…/"): drop the slash so the scripts load from the right folder.
   (function () {
-    var m = /^(.*\/2[A-Za-z0-9_-]{11,})\/+$/.exec(location.pathname);
+    var m = /^(.*\/[23][A-Za-z0-9_-]{8,})\/+$/.exec(location.pathname);
     if (m) location.replace(m[1] + location.search + location.hash);
   })();
 </script>
@@ -29,355 +29,592 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://termin-drbakir.netlify.app/og.jpg">
 <style>
+  /* Brand kit "dr. Bakir" + neutrals. All colours live here only. */
   :root {
-    --c: #2f6fdb; --c-dark: #1f4fa8; --c-soft: #eaf1ff;
-    --bg: #f4f6fa; --card: #fff; --text: #1e293b; --muted: #64748b; --line: #e2e8f0;
-    --ok: #1fa855;
+    --brand-cobalt: #1b3a8c;
+    --brand-arctic: #b3e3f4;
+    --brand-coral: #ff887a;
+    --white: #ffffff;
+    --page: #f6f7f9;
+    --line: #cdd3db;
+    --line-soft: #e4e8ee;
+    --grey-box: #eef1f4;
+    --text: #151b26;
+    --text-2: #5b6573;
+    --danger: #b42318;
+    /* pale tints (fallback values; replaced by color-mix below where supported) */
+    --arctic-pale: #e4f5fb;
+    --coral-pale: #ffe7e4;
   }
+  @supports (color: color-mix(in srgb, red 50%, white)) {
+    :root {
+      --arctic-pale: color-mix(in srgb, var(--brand-arctic) 35%, var(--white));
+      --coral-pale: color-mix(in srgb, var(--brand-coral) 20%, var(--white));
+    }
+  }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-         background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.45; }
-  main { max-width: 520px; margin: 0 auto; padding: 0 0 56px; }
-
-  header { background: var(--c); color: #fff; padding: 22px 20px 26px; border-radius: 0 0 22px 22px; }
-  header h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -.2px; }
-  header .clinic { margin: 0; font-size: 15px; opacity: .95; }
-  header .addr { margin: 2px 0 0; font-size: 15px; opacity: .85; }
-  .content { padding: 0 16px; }
-  .duration { margin: 18px 4px 12px; color: var(--muted); font-size: 15px; }
-  .duration strong { color: var(--text); }
-
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+         background: var(--page); color: var(--text); font-size: 17px; line-height: 1.45;
+         -webkit-text-size-adjust: 100%; }
   .hidden { display: none !important; }
+  .app { max-width: 560px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+  svg { display: block; flex: none; }
+  [data-icon] svg, .btn svg { width: 22px; height: 22px; }
 
-  .switch { display: flex; background: #e6ebf3; border-radius: 12px; padding: 4px; margin: 0 0 14px; }
-  .switch button { flex: 1; border: 0; background: transparent; padding: 10px 8px; font-size: 15px; font-weight: 600;
-                   color: var(--muted); border-radius: 9px; cursor: pointer; }
-  .switch button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+  /* Header */
+  .top { background: var(--white); border-bottom: 1px solid var(--line-soft); padding: 16px 16px 14px; display: flex; gap: 14px; align-items: center; }
+  .logo { width: 52px; height: 52px; border-radius: 14px; background: var(--brand-cobalt); color: var(--white);
+          display: flex; align-items: center; justify-content: center; flex: none; }
+  .logo svg { width: 30px; height: 30px; }
+  .top p { margin: 0; }
+  .top .t1 { font-weight: 600; font-size: 18px; line-height: 1.25; }
+  .top .t2 { color: var(--text-2); font-size: 14px; line-height: 1.35; }
 
-  .strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin: 0 -2px 6px;
-           scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  .strip::-webkit-scrollbar { display: none; }
-  .day-pill { flex: none; scroll-snap-align: start; min-width: 70px; border: 1px solid var(--line); background: #fff;
-              border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer; color: var(--text); }
-  .day-pill .wd { display: block; font-size: 13px; color: var(--muted); font-weight: 600; }
-  .day-pill .dt { display: block; font-size: 17px; font-weight: 700; margin-top: 2px; }
-  .day-pill .n { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .day-pill.on { background: var(--c); border-color: var(--c); color: #fff; }
-  .day-pill.on .wd, .day-pill.on .n { color: rgba(255,255,255,.85); }
-  .day-pill.has-sel:not(.on) { border-color: var(--c); border-width: 2px; }
+  .progress { display: flex; gap: 6px; padding: 10px 16px; background: var(--white); }
+  .progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--line-soft); }
+  .progress span.on { background: var(--brand-cobalt); }
 
-  .day-title { font-weight: 700; margin: 0 0 12px; font-size: 17px; }
-  .day-title::first-letter { text-transform: uppercase; }
-  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .slot { border: 1.5px solid var(--c); color: var(--c); background: #fff; border-radius: 12px;
-          padding: 13px 4px; font-size: 17px; font-weight: 600; cursor: pointer; }
-  .slot.sel { background: var(--c); color: #fff; }
+  /* Screens */
+  .screen { flex: 1; display: flex; flex-direction: column; }
+  .body { flex: 1; padding: 20px 16px 24px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 10px; font-weight: 700; letter-spacing: -.2px; }
+  .lead { margin: 0 0 14px; color: var(--text-2); }
 
-  .chosen { background: var(--c-soft); color: var(--c-dark); border-radius: 12px; padding: 12px 14px; font-weight: 600; margin-bottom: 6px; }
-  .chosen::first-letter { text-transform: uppercase; }
-  label.f { display: block; font-size: 14px; color: var(--muted); margin: 14px 0 6px; }
-  input[type=text], input[type=tel] { width: 100%; padding: 14px; font-size: 17px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; }
-  input:focus { outline: 2px solid var(--c-soft); border-color: var(--c); }
-  .consent { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; font-size: 14px; }
-  .consent input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--c); }
-  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 18px; padding: 16px;
-         font-size: 17px; font-weight: 700; border: 0; border-radius: 14px; background: var(--c); color: #fff; cursor: pointer; }
-  .btn.wa { background: var(--ok); }
-  .btn.sec { background: #fff; color: var(--c); border: 1.5px solid var(--c); }
-  .err { color: #b91c1c; font-size: 14px; margin-top: 12px; }
-  .note { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
-  .step { font-weight: 700; margin: 0 0 4px; }
-  textarea { width: 100%; min-height: 150px; margin-top: 10px; padding: 12px; font-size: 14px; border: 1px solid var(--line); border-radius: 12px; }
-  .divider { border-top: 1px solid var(--line); margin: 22px 0 18px; }
-  .msg { text-align: center; padding: 26px 18px; }
-  .alert { background: #fff7e6; border: 1px solid #f5c26b; color: #7a4b00; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; font-size: 15px; }
-  .alert strong { display: block; font-size: 16px; margin-bottom: 2px; }
-  .steps { margin: 8px 0 0; padding-left: 22px; color: var(--text); font-size: 15px; }
-  .steps li { margin: 6px 0; }
-  .center { text-align: center; }
-  .hint { background: var(--c-soft); color: var(--c-dark); border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 15px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 12px; font-size: 15px;
+          background: var(--line-soft); color: var(--text); }
+  .chip svg { width: 18px; height: 18px; }
+  .chip-exp { background: var(--coral-pale); color: var(--text); }
+  .chip-exp svg { color: var(--brand-coral); }
+
+  .day-h { margin: 20px 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+  .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .slot { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border: 1.5px solid var(--line);
+          border-radius: 12px; background: var(--white); color: var(--text); font: inherit; font-size: 19px; font-weight: 600;
+          cursor: pointer; text-align: left; }
+  .slot svg { width: 22px; height: 22px; color: var(--brand-cobalt); }
+  .slot.full { grid-column: 1 / -1; }
+  .slot.sel { background: var(--brand-cobalt); border-color: var(--brand-cobalt); color: var(--white); }
+  .slot.sel svg { color: var(--white); }
+
+  /* Sticky bottom bar */
+  .bar { position: -webkit-sticky; position: sticky; bottom: 0; background: var(--white); border-top: 1px solid var(--line-soft);
+         padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .picked { margin: 0 0 8px; text-align: center; color: var(--text-2); font-size: 15px; }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; padding: 12px 16px;
+         border: 0; border-radius: 12px; background: var(--brand-cobalt); color: var(--white); font: inherit; font-size: 18px;
+         font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn-sec { background: var(--white); color: var(--brand-cobalt); border: 1.5px solid var(--line); }
+  .btn + .btn { margin-top: 10px; }
+  .link-btn { border: 0; background: none; color: var(--brand-cobalt); font: inherit; font-weight: 600; cursor: pointer;
+              min-height: 48px; padding: 0 8px; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--brand-cobalt); outline-offset: 2px; }
+
+  /* Step 2 */
+  .summary { display: flex; align-items: center; gap: 12px; background: var(--arctic-pale); border-radius: 12px; padding: 12px 8px 12px 16px; margin: 6px 0 8px; }
+  .summary .ic svg { color: var(--brand-cobalt); width: 26px; height: 26px; }
+  .summary div.txt { flex: 1; min-width: 0; }
+  .summary p { margin: 0; }
+  .sum-day { font-weight: 700; color: var(--brand-cobalt); }
+  .sum-time { color: var(--text); font-size: 16px; }
+  .field { margin-top: 18px; }
+  .field label { display: block; color: var(--text-2); font-size: 16px; margin: 0 0 6px; }
+  .field input { display: block; width: 100%; height: 54px; padding: 0 16px; font: inherit; font-size: 18px; color: var(--text);
+                 border: 1.5px solid var(--line); border-radius: 12px; background: var(--white); -webkit-appearance: none; appearance: none; }
+  .field input:focus { outline: none; border-color: var(--brand-cobalt); box-shadow: 0 0 0 3px var(--arctic-pale); }
+  .field input.bad { border-color: var(--danger); }
+  .help { margin: 6px 0 0; color: var(--text-2); font-size: 14px; }
+  .ferr { margin: 6px 0 0; color: var(--danger); font-size: 15px; font-weight: 600; }
+
+  .check { display: flex; align-items: flex-start; gap: 14px; min-height: 48px; padding: 10px 0; margin-top: 10px; cursor: pointer; position: relative; }
+  .check input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .check .box { width: 28px; height: 28px; flex: none; border: 2px solid var(--line); border-radius: 7px; background: var(--white);
+                display: flex; align-items: center; justify-content: center; color: var(--white); }
+  .check .box svg { width: 20px; height: 20px; visibility: hidden; }
+  .check input:checked + .box { background: var(--brand-cobalt); border-color: var(--brand-cobalt); }
+  .check input:checked + .box svg { visibility: visible; }
+  .check input:focus-visible + .box { outline: 3px solid var(--brand-cobalt); outline-offset: 2px; }
+  .check .lbl { padding-top: 1px; }
+  .check.small .lbl { font-size: 15px; color: var(--text-2); }
+  .check.bad .box { border-color: var(--danger); }
+
+  /* Step 3 */
+  .circle { width: 72px; height: 72px; border-radius: 50%; background: var(--arctic-pale); color: var(--brand-cobalt);
+            display: flex; align-items: center; justify-content: center; margin: 0 0 18px; }
+  .circle svg { width: 32px; height: 32px; }
+  .msgbox { background: var(--grey-box); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 16px 0 18px;
+            font-size: 16px; line-height: 1.6; word-break: break-word; }
+  .msgbox p { margin: 0; }
+  .msgbox .m-first { font-weight: 700; }
+  .msgbox .m-code { font-weight: 700; color: var(--brand-cobalt); }
+  .over { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+  .others-l { margin: 16px 0 8px; color: var(--text-2); font-size: 15px; }
+  .others { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--line);
+         border-radius: 12px; background: var(--white); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .opt svg { width: 20px; height: 20px; color: var(--brand-cobalt); }
+  .note { margin: 12px 0 0; color: var(--text-2); font-size: 15px; }
+  .note.ok { color: var(--brand-cobalt); font-weight: 600; }
+  .hint { background: var(--arctic-pale); color: var(--brand-cobalt); border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 15px; font-weight: 600; }
+  .bottom-link { display: flex; justify-content: center; margin-top: 20px; }
+
+  /* Expired / invalid */
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px 16px 48px; }
+  .center .circle { margin: 0 auto 18px; }
+  .center h2 { margin: 0 0 8px; font-size: 21px; line-height: 1.3; }
+  .center p { margin: 0 0 26px; color: var(--text-2); max-width: 380px; }
+  .center .btn { max-width: 520px; }
+  .center .hint { max-width: 520px; width: 100%; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Termin kod dr. Bakira</h1>
-    <p class="clinic">Stomatološka ordinacija „dr. Snežana Vasić“</p>
-    <p class="addr">Slatina 11, Tuzla</p>
+<div class="app">
+  <header class="top">
+    <span class="logo" data-icon="tooth"></span>
+    <div>
+      <p class="t1">Termin kod dr. Bakira</p>
+      <p class="t2">Stomatološka ordinacija „dr. Snežana Vasić“</p>
+      <p class="t2">Slatina 11, Tuzla</p>
+    </div>
   </header>
+  <div class="progress hidden" id="progress" aria-hidden="true"><span></span><span></span><span></span></div>
 
-  <div class="content">
-    <div id="message" class="card msg hidden" style="margin-top:18px"></div>
-
-    <div id="pick" class="hidden">
-      <p class="duration" id="duration"></p>
-      <div class="switch" role="tablist">
-        <button type="button" id="viewDay" class="on" role="tab">Dan po dan</button>
-        <button type="button" id="viewAll" role="tab">Svi dani</button>
-      </div>
-      <div id="dayView">
-        <div class="strip" id="strip"></div>
-        <div class="card" id="dayCard"></div>
-      </div>
-      <div id="allView" class="hidden"></div>
+  <!-- Expired / invalid / no slots -->
+  <section id="sMsg" class="screen hidden">
+    <div class="center">
+      <span class="circle" data-icon="clock"></span>
+      <h2 id="msgTitle"></h2>
+      <p id="msgText"></p>
+      <button class="btn" id="msgBtn" type="button"><span data-icon="mail"></span><span id="msgBtnLbl">Pošalji poruku</span></button>
+      <div class="hint hidden" id="msgHint"></div>
     </div>
+  </section>
 
-    <form id="form" class="card hidden" novalidate>
-      <div class="chosen" id="chosen"></div>
-      <label class="f" for="fname">Ime</label>
-      <input id="fname" type="text" autocomplete="given-name" autocapitalize="words" maxlength="40">
-      <label class="f" for="lname">Prezime</label>
-      <input id="lname" type="text" autocomplete="family-name" autocapitalize="words" maxlength="40">
-      <label class="f" for="phone">Broj telefona</label>
-      <input id="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="npr. 061 123 456">
-      <div class="consent">
+  <!-- Step 1 -->
+  <section id="s1" class="screen hidden">
+    <div class="body">
+      <h1>Odaberite termin</h1>
+      <p class="lead">Ordinacija Vam nudi sljedeće termine. Dodirnite jedan koji Vam odgovara.</p>
+      <div class="chips">
+        <span class="chip"><span data-icon="clock"></span><span id="durChip"></span></span>
+        <span class="chip chip-exp"><span data-icon="warn"></span><span id="expChip"></span></span>
+      </div>
+      <div id="slotList"></div>
+    </div>
+    <div class="bar">
+      <p class="picked hidden" id="picked"></p>
+      <button class="btn" id="next" type="button" disabled><span data-icon="arrow"></span>Nastavi</button>
+    </div>
+  </section>
+
+  <!-- Step 2 -->
+  <form id="s2" class="screen hidden" novalidate>
+    <div class="body">
+      <h1>Vaši podaci</h1>
+      <div class="summary">
+        <span class="ic" data-icon="calendar"></span>
+        <div class="txt">
+          <p class="sum-day" id="sumDay"></p>
+          <p class="sum-time" id="sumTime"></p>
+        </div>
+        <button class="link-btn" id="change" type="button">Promijeni</button>
+      </div>
+
+      <div class="field">
+        <label for="name">Ime i prezime *</label>
+        <input id="name" type="text" autocomplete="name" autocapitalize="words" maxlength="60">
+        <p class="ferr hidden" id="nameErr">Upišite ime i prezime.</p>
+      </div>
+      <div class="field">
+        <label for="phone">Broj telefona *</label>
+        <input id="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="npr. 061 123 456">
+        <p class="help">Na ovaj broj ordinacija potvrđuje termin</p>
+        <p class="ferr hidden" id="phoneErr">Upišite ispravan broj telefona.</p>
+      </div>
+
+      <label class="check" for="first">
+        <input id="first" type="checkbox">
+        <span class="box" data-icon="check"></span>
+        <span class="lbl">Prvi put dolazim u ordinaciju</span>
+      </label>
+
+      <label class="check small" id="consentRow" for="consent">
         <input id="consent" type="checkbox">
-        <span id="consentText"></span>
-      </div>
-      <div class="err hidden" id="formErr"></div>
-      <button class="btn" id="submit" type="submit">Pošalji zahtjev</button>
-      <p class="note">Termin postaje važeći tek kada vam ga potvrdimo porukom.</p>
-    </form>
-
-    <div id="done" class="hidden" style="margin-top:18px">
-      <div class="alert">
-        <strong>Vaš zahtjev nam još nije stigao.</strong>
-        Termin je zatražen tek kada nam pošaljete poruku.
-      </div>
-
-      <div id="doneWa" class="card">
-        <p class="step">Pošaljite nam poruku na WhatsApp</p>
-        <ol class="steps">
-          <li>Pritisnite zeleno dugme ispod.</li>
-          <li>Otvoriće se WhatsApp s već upisanom porukom.</li>
-          <li>U WhatsAppu pritisnite <strong>Pošalji</strong>.</li>
-        </ol>
-        <button class="btn wa" id="openWa" type="button">Pošalji na WhatsApp</button>
-      </div>
-
-      <div id="doneCopy" class="card">
-        <p class="step" id="copyTitle">Pošaljite nam poruku u našem razgovoru</p>
-        <ol class="steps">
-          <li>Pritisnite <strong>Kopiraj poruku</strong>.</li>
-          <li>Zatvorite ovu stranicu i vratite se u naš razgovor (Instagram, Messenger ili Viber).</li>
-          <li>Dugo pritisnite polje za pisanje, izaberite <strong>Zalijepi</strong>, pa <strong>Pošalji</strong>.</li>
-        </ol>
-        <textarea id="msgText" readonly></textarea>
-        <button class="btn" id="copy" type="button">Kopiraj poruku</button>
-        <p class="note hidden" id="copied">Poruka je kopirana. Vratite se u naš razgovor, zalijepite je i pošaljite.</p>
-        <button class="btn sec" id="closePage" type="button">Vrati se u razgovor</button>
-        <div class="hint hidden" id="closeHint"></div>
-      </div>
-
-      <p class="note center">Termin postaje važeći tek kada vam ga potvrdimo porukom.</p>
-      <button class="btn sec" id="back" type="button">Izaberi drugi termin</button>
+        <span class="box" data-icon="check"></span>
+        <span class="lbl" id="consentText"></span>
+      </label>
+      <p class="ferr hidden" id="consentErr">Za slanje zahtjeva potrebna je Vaša saglasnost.</p>
     </div>
-  </div>
-</main>
+    <div class="bar">
+      <button class="btn" id="submit" type="submit"><span data-icon="mail"></span>Pošalji zahtjev</button>
+    </div>
+  </form>
 
-<script src="config.js?v=9"></script>
-<script src="common.js?v=9"></script>
+  <!-- Step 3 -->
+  <section id="s3" class="screen step3 hidden">
+    <div class="body">
+      <span class="circle" data-icon="mail"></span>
+      <h1>Još samo jedan korak</h1>
+      <p class="lead">Pošaljite ovu poruku ordinaciji. Termin je rezervisan tek kad Vam ordinacija potvrdi.</p>
+      <div class="msgbox" id="msgBox"></div>
+
+      <p class="over">Pošalji preko</p>
+      <div id="primary"></div>
+      <p class="others-l hidden" id="othersLbl">Ili pošaljite preko:</p>
+      <div class="others" id="others"></div>
+      <p class="note hidden" id="copied"></p>
+      <div class="hint hidden" id="closeHint"></div>
+
+      <div class="bottom-link"><button class="link-btn" id="back" type="button">Izaberite drugi termin</button></div>
+    </div>
+  </section>
+</div>
+
+<script src="config.js?v=10"></script>
+<script src="common.js?v=10"></script>
 <script>
 (function () {
   var cfg = window.TERMINI_CONFIG, T = window.Termini;
-  var $ = function (id) { return document.getElementById(id); };
-  var data, days = [], activeIdx = 0, view = "day", chosen = null, waUrl = "";
+  function $(id) { return document.getElementById(id); }
+
+  var ICONS = {
+    tooth: '<path d="M7.5 3C5 3 3.5 5 3.5 7.6c0 2 .7 3.4 1.4 4.8.6 1.3.8 2.8 1 4.4.3 2.3.9 4.2 2.1 4.2 1.4 0 1.6-2.1 2-3.9.3-1.3.9-2.1 2-2.1s1.7.8 2 2.1c.4 1.8.6 3.9 2 3.9 1.2 0 1.8-1.9 2.1-4.2.2-1.6.4-3.1 1-4.4.7-1.4 1.4-2.8 1.4-4.8C20.5 5 19 3 16.5 3c-1.9 0-2.8 1-4.5 1S9.4 3 7.5 3z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    checkCircle: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',
+    warn: '<path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    copy: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+    back: '<path d="M19 12H5M11 6l-6 6 6 6"/>'
+  };
+  function svg(name) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+  }
+  function fillIcons(root) {
+    var list = (root || document).querySelectorAll("[data-icon]");
+    for (var i = 0; i < list.length; i++) {
+      if (!list[i].firstChild) list[i].innerHTML = svg(list[i].getAttribute("data-icon"));
+    }
+  }
+  fillIcons();
+
+  var num = cfg.whatsappNumber;
+  var inMetaApp = /Instagram|FBAN|FBAV|FB_IAB|Messenger/i.test(navigator.userAgent || "");
+  var data, days = [], chosen = null, message = "";
 
   $("consentText").textContent = cfg.consentText;
 
   function show(id, on) { $(id).classList.toggle("hidden", !on); }
-  function showMessage(text) {
-    $("message").textContent = text;
-    show("message", true); show("pick", false); show("form", false); show("done", false);
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function clean(s) { return s.replace(/\s+/g, " ").trim(); }
+
+  function setProgress(step) {
+    var segs = $("progress").children;
+    for (var i = 0; i < segs.length; i++) segs[i].classList.toggle("on", i < step);
+    show("progress", step > 0);
   }
+  function screen(id) {
+    var all = ["sMsg", "s1", "s2", "s3"];
+    for (var i = 0; i < all.length; i++) show(all[i], all[i] === id);
+    setProgress(id === "s1" ? 1 : id === "s2" ? 2 : id === "s3" ? 3 : 0);
+    window.scrollTo(0, 0);
+  }
+
+  // ── Links to the clinic ──
+  function waLink(text) { return "https://wa.me/" + num + "?text=" + encodeURIComponent(text); }
+  function viberLink() { return "viber://chat?number=%2B" + num; }
+  function smsLink(text) { return "sms:+" + num + "?&body=" + encodeURIComponent(text); }
+  function go(url) { window.location.href = url; }
+
+  // Try to close the page; browsers usually refuse for pages opened from a chat, so show how to go back instead.
+  function closePage(hintId) {
+    try { window.close(); } catch (e) {}
+    setTimeout(function () {
+      var ua = navigator.userAgent || "";
+      var hint;
+      if (/Instagram|FBAN|FBAV|FB_IAB|Messenger/i.test(ua)) hint = "Pritisnite X gore lijevo da se vratite u razgovor.";
+      else if (/iPhone|iPad|iPod/i.test(ua)) hint = "Pritisnite strelicu gore lijevo (npr. „Viber“) da se vratite u razgovor.";
+      else if (/Android/i.test(ua)) hint = "Pritisnite dugme Nazad na telefonu da se vratite u razgovor.";
+      else hint = "Zatvorite ovu stranicu i vratite se u razgovor.";
+      $(hintId).textContent = hint;
+      show(hintId, true);
+    }, 300);
+  }
+
+  // ── Expired / invalid / empty ──
+  var MSG_TEXT = "Poštovani, ponuda termina je istekla. Molim nove termine.";
+  function showMessage(title, text, channel) {
+    $("msgTitle").textContent = title;
+    $("msgText").textContent = text;
+    show("msgHint", false);
+    $("msgBtnLbl").textContent = channel === "dm" ? "Vrati se u razgovor" : "Pošalji poruku";
+    $("msgBtn").onclick = function () {
+      if (channel === "dm") closePage("msgHint");
+      else if (channel === "viber") go(viberLink());
+      else if (channel === "sms") go(smsLink(MSG_TEXT));
+      else go(waLink(MSG_TEXT));
+    };
+    screen("sMsg");
+  }
+
   function nowParts() {
     var n = new Date();
     return { ymd: T.dateToYmd(n), hhmm: T.pad(n.getHours()) + T.pad(n.getMinutes()) };
   }
-  function countLabel(n) { return n + (n === 1 ? " termin" : " termina"); }
 
-  function slotButton(ymd, t) {
+  // ── Step 1 ──
+  function renderSlots() {
+    var list = $("slotList");
+    list.innerHTML = "";
+    for (var i = 0; i < days.length; i++) {
+      var day = days[i];
+      var h = document.createElement("p");
+      h.className = "day-h";
+      h.textContent = T.formatDayHeading(day.ymd);
+      list.appendChild(h);
+      var grid = document.createElement("div");
+      grid.className = "slots";
+      for (var j = 0; j < day.times.length; j++) {
+        grid.appendChild(slotButton(day.ymd, day.times[j], j === day.times.length - 1 && j % 2 === 0));
+      }
+      list.appendChild(grid);
+    }
+    var has = !!chosen;
+    $("next").disabled = !has;
+    show("picked", has);
+    if (has) $("picked").textContent = "Odabrano: " + T.formatDayNum(chosen.ymd) + " u " + T.formatTime(chosen.t);
+  }
+
+  function slotButton(ymd, t, full) {
+    var sel = chosen && chosen.ymd === ymd && chosen.t === t;
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "slot" + (chosen && chosen.ymd === ymd && chosen.t === t ? " sel" : "");
-    b.textContent = T.formatTime(t);
-    b.onclick = function () { select(ymd, t); };
+    b.className = "slot" + (full ? " full" : "") + (sel ? " sel" : "");
+    b.setAttribute("aria-pressed", sel ? "true" : "false");
+    b.innerHTML = svg(sel ? "checkCircle" : "clock") + "<span></span>";
+    b.lastChild.textContent = T.formatTime(t);
+    b.onclick = function () { chosen = { ymd: ymd, t: t }; renderSlots(); };
     return b;
   }
 
-  function dayBlock(day) {
-    var wrap = document.createDocumentFragment();
-    var h = document.createElement("p");
-    h.className = "day-title";
-    h.textContent = T.formatDay(day.ymd);
-    wrap.appendChild(h);
-    var grid = document.createElement("div");
-    grid.className = "slots";
-    day.times.forEach(function (t) { grid.appendChild(slotButton(day.ymd, t)); });
-    wrap.appendChild(grid);
-    return wrap;
-  }
-
-  function renderStrip() {
-    var strip = $("strip");
-    strip.innerHTML = "";
-    days.forEach(function (day, i) {
-      var s = T.formatDayShort(day.ymd);
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "day-pill" + (i === activeIdx ? " on" : "") + (chosen && chosen.ymd === day.ymd ? " has-sel" : "");
-      b.innerHTML = '<span class="wd"></span><span class="dt"></span><span class="n"></span>';
-      b.querySelector(".wd").textContent = s.wd;
-      b.querySelector(".dt").textContent = s.date;
-      b.querySelector(".n").textContent = countLabel(day.times.length);
-      b.onclick = function () { activeIdx = i; renderPick(); };
-      strip.appendChild(b);
-    });
-  }
-
-  function renderPick() {
-    $("viewDay").classList.toggle("on", view === "day");
-    $("viewAll").classList.toggle("on", view === "all");
-    show("dayView", view === "day");
-    show("allView", view === "all");
-    if (view === "day") {
-      renderStrip();
-      var card = $("dayCard");
-      card.innerHTML = "";
-      card.appendChild(dayBlock(days[activeIdx]));
-      var pill = $("strip").children[activeIdx];
-      if (pill) {
-        var strip = $("strip");
-        var left = pill.offsetLeft - strip.offsetLeft - 8;
-        if (left < strip.scrollLeft || left + pill.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = left;
-      }
-    } else {
-      var all = $("allView");
-      all.innerHTML = "";
-      days.forEach(function (day) {
-        var card = document.createElement("div");
-        card.className = "card";
-        card.appendChild(dayBlock(day));
-        all.appendChild(card);
-      });
+  function expiryLabel() {
+    if (data.expiresAt) {
+      var d = new Date(data.expiresAt);
+      return "Ponuda važi do " + d.getDate() + ". " + (d.getMonth() + 1) + ". u " + T.pad(d.getHours()) + ":" + T.pad(d.getMinutes());
     }
+    return "Ponuda važi do " + (+data.expiry.slice(6, 8)) + ". " + (+data.expiry.slice(4, 6)) + ".";
   }
 
   function render() {
     data = T.decode(location.hash, location.search, location.pathname);
     chosen = null;
-    show("form", false); show("done", false);
-    if (data.error) { showMessage("Link nije ispravan. Javite nam se u razgovoru i poslat ćemo vam novi."); return; }
+    var ch = data.channel || null;
+    if (data.error) { showMessage("Link nije ispravan", "Javite se ordinaciji i poslat ćemo Vam novi.", null); return; }
     var now = nowParts();
-    if (now.ymd > data.expiry) { showMessage("Ovaj link je istekao. Javite nam se u razgovoru i poslat ćemo vam nove termine."); return; }
-    days = data.days.map(function (day) {
-      return { ymd: day.ymd, times: day.times.filter(function (t) {
-        return day.ymd <= data.expiry && (day.ymd > now.ymd || (day.ymd === now.ymd && t > now.hhmm));
-      }) };
-    }).filter(function (d) { return d.times.length; });
-    if (!days.length) { showMessage("Trenutno nema slobodnih termina u ovom linku. Javite nam se u razgovoru."); return; }
-    activeIdx = 0;
-    $("duration").innerHTML = "Trajanje termina: <strong>" + data.duration + " min</strong>. Izaberite termin koji vam odgovara.";
-    show("message", false);
-    show("pick", true);
-    renderPick();
+    var expired = data.expiresAt ? Date.now() > data.expiresAt : now.ymd > data.expiry;
+    var expiredText = "Termini iz ove poruke više nisu dostupni. Javite se ordinaciji za nove termine.";
+    if (expired) { showMessage("Ponuda termina je istekla", expiredText, ch); return; }
+    days = [];
+    for (var i = 0; i < data.days.length; i++) {
+      var day = data.days[i], times = [];
+      for (var j = 0; j < day.times.length; j++) {
+        var t = day.times[j];
+        if ((data.expiresAt || day.ymd <= data.expiry) && (day.ymd > now.ymd || (day.ymd === now.ymd && t > now.hhmm))) times.push(t);
+      }
+      if (times.length) days.push({ ymd: day.ymd, times: times });
+    }
+    if (!days.length) { showMessage("Nema više slobodnih termina u ovoj ponudi", expiredText, ch); return; }
+    $("durChip").textContent = "Trajanje " + data.duration + " min";
+    $("expChip").textContent = expiryLabel();
+    renderSlots();
+    screen("s1");
   }
 
-  function select(ymd, t) {
-    chosen = { ymd: ymd, t: t };
-    renderPick();
-    $("chosen").textContent = T.formatDay(ymd) + " u " + T.formatTime(t) + " (" + data.duration + " min)";
-    show("form", true);
-    $("form").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("next").onclick = function () {
+    if (!chosen) return;
+    var end = T.addMinutes(chosen.t, data.duration);
+    $("sumDay").textContent = cap(T.formatDayLong(chosen.ymd));
+    $("sumTime").textContent = T.formatTime(chosen.t) + " – " + T.formatTime(end);
+    screen("s2");
+  };
+  $("change").onclick = function () { renderSlots(); screen("s1"); };
+
+  // ── Step 2 ──
+  function fieldError(inputId, errId, on) {
+    show(errId, on);
+    if (inputId) $(inputId).classList.toggle("bad", on);
   }
+  $("name").oninput = function () { fieldError("name", "nameErr", false); };
+  $("phone").oninput = function () { fieldError("phone", "phoneErr", false); };
+  $("consent").onchange = function () { show("consentErr", false); $("consentRow").classList.remove("bad"); };
 
-  $("viewDay").onclick = function () { view = "day"; renderPick(); };
-  $("viewAll").onclick = function () { view = "all"; renderPick(); };
-
-  function clean(s) { return s.replace(/\s+/g, " ").trim(); }
-
-  function buildMessage(fname, lname, phone) {
+  function buildMessage(name, phone, first) {
     var n = new Date();
     var today = T.pad(n.getDate()) + "." + T.pad(n.getMonth() + 1) + "." + n.getFullYear() + ".";
     var end = T.addMinutes(chosen.t, data.duration);
-    return [
+    var lines = [
       "Zahtjev za termin",
       "Termin: " + T.formatDay(chosen.ymd) + " " + T.formatTime(chosen.t) + "–" + T.formatTime(end) + " (" + data.duration + " min)",
-      "Ime i prezime: " + fname + " " + lname,
-      "Telefon: " + phone,
-      "Saglasnost za obradu podataka: DA (" + today + ")",
-      "Kod: ZT1-" + chosen.ymd + "-" + chosen.t + "-" + data.duration + (data.chairs ? "-S" + data.chairs : "")
-    ].join("\n");
+      "Ime i prezime: " + name,
+      "Telefon: " + phone
+    ];
+    if (first) lines.push("Prvi dolazak: da");
+    lines.push("Saglasnost za obradu podataka: DA (" + today + ")");
+    lines.push("Kod: ZT1-" + chosen.ymd + "-" + chosen.t + "-" + data.duration + (data.chairs ? "-S" + data.chairs : ""));
+    return lines;
   }
 
-  $("form").onsubmit = function (e) {
+  $("s2").onsubmit = function (e) {
     e.preventDefault();
-    var fname = clean($("fname").value), lname = clean($("lname").value), phone = clean($("phone").value);
-    var err = "";
-    if (!chosen) err = "Izaberite termin.";
-    else if (!fname || !lname) err = "Upišite ime i prezime.";
-    else if ((phone.match(/\d/g) || []).length < 6) err = "Upišite ispravan broj telefona.";
-    else if (!$("consent").checked) err = "Za slanje zahtjeva potrebna je vaša saglasnost.";
-    $("formErr").textContent = err;
-    show("formErr", !!err);
-    if (err) return;
+    if (!chosen) { screen("s1"); return; }
+    var name = clean($("name").value), phone = clean($("phone").value);
+    var badName = name.split(" ").length < 2;
+    var badPhone = (phone.match(/\d/g) || []).length < 6;
+    var badConsent = !$("consent").checked;
+    fieldError("name", "nameErr", badName);
+    fieldError("phone", "phoneErr", badPhone);
+    show("consentErr", badConsent);
+    $("consentRow").classList.toggle("bad", badConsent);
+    if (badName) { $("name").focus(); return; }
+    if (badPhone) { $("phone").focus(); return; }
+    if (badConsent) { $("consentRow").scrollIntoView({ block: "center" }); return; }
 
-    var msg = buildMessage(fname, lname, phone);
-    $("msgText").value = msg;
-    waUrl = "https://wa.me/" + cfg.whatsappNumber + "?text=" + encodeURIComponent(msg);
-    // Which way back: from the link (c=wa / c=dm); otherwise both, except inside Instagram/Facebook (no WhatsApp button there).
-    var inMetaApp = /Instagram|FBAN|FBAV|FB_IAB|Messenger/i.test(navigator.userAgent || "");
-    var showWa = data.channel === "wa" || (!data.channel && !inMetaApp);
-    var showCopy = data.channel === "dm" || !data.channel || inMetaApp;
-    show("doneWa", showWa);
-    show("doneCopy", showCopy);
-    $("copyTitle").textContent = showWa ? "Ili: pošaljite poruku u našem razgovoru na Instagramu, Messengeru ili Viberu" : "Pošaljite nam poruku u našem razgovoru";
-    show("copied", false);
-    show("form", false);
-    show("pick", false);
-    show("done", true);
-    window.scrollTo(0, 0);
+    var lines = buildMessage(name, phone, $("first").checked);
+    message = lines.join("\n");
+    renderMessageBox(lines);
+    renderSend();
+    screen("s3");
   };
 
-  $("openWa").onclick = function () { if (waUrl) window.location.href = waUrl; };
+  // ── Step 3 ──
+  function renderMessageBox(lines) {
+    var box = $("msgBox");
+    box.innerHTML = "";
+    for (var i = 0; i < lines.length; i++) {
+      var p = document.createElement("p");
+      if (i === 0) p.className = "m-first";
+      if (/^Kod: /.test(lines[i])) p.className = "m-code";
+      p.textContent = lines[i];
+      box.appendChild(p);
+    }
+  }
 
-  $("copy").onclick = function () {
-    var ta = $("msgText"), text = ta.value;
+  var OPT = {
+    wa: { label: "WhatsApp", icon: "phone" },
+    viber: { label: "Viber", icon: "phone" },
+    sms: { label: "SMS", icon: "chat" },
+    copy: { label: "Kopiraj", icon: "copy" }
+  };
+
+  function note(text) {
+    $("copied").textContent = text;
+    $("copied").className = "note ok";
+  }
+
+  // Copy with navigator.clipboard; fallback: a temporary textarea + execCommand; last resort: select the message box.
+  function copyText(done) {
     function fallback() {
-      ta.removeAttribute("readonly"); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      var ta = document.createElement("textarea");
+      ta.value = message;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try { ta.setSelectionRange(0, message.length); } catch (e) {}
       var ok = false;
       try { ok = document.execCommand("copy"); } catch (e) {}
-      ta.setAttribute("readonly", "");
-      show("copied", true);
-      if (!ok) $("copied").textContent = "Označite tekst iznad, kopirajte ga i zalijepite u naš razgovor.";
+      document.body.removeChild(ta);
+      if (!ok) {
+        try {
+          var r = document.createRange(); r.selectNodeContents($("msgBox"));
+          var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        } catch (e) {}
+      }
+      done(ok);
     }
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(function () { show("copied", true); }, fallback);
+      navigator.clipboard.writeText(message).then(function () { done(true); }, fallback);
     } else { fallback(); }
-  };
+  }
 
-  // Try to close the page; browsers usually refuse for pages opened from a chat, so show how to go back instead.
-  $("closePage").onclick = function () {
-    try { window.close(); } catch (e) {}
-    setTimeout(function () {
-      var ua = navigator.userAgent || "";
-      var hint;
-      if (/Instagram|FBAN|FBAV|FB_IAB|Messenger/i.test(ua)) hint = "Pritisnite X gore lijevo da se vratite u naš razgovor.";
-      else if (/iPhone|iPad|iPod/i.test(ua)) hint = "Pritisnite ◀ gore lijevo (npr. „◀ Viber“) da se vratite u naš razgovor.";
-      else if (/Android/i.test(ua)) hint = "Pritisnite dugme Nazad na telefonu da se vratite u naš razgovor.";
-      else hint = "Zatvorite ovu stranicu i vratite se u naš razgovor.";
-      $("closeHint").textContent = hint;
-      show("closeHint", true);
-    }, 300);
-  };
+  function doCopy() {
+    copyText(function (ok) {
+      note(ok ? "Poruka je kopirana." : "Označite tekst poruke iznad, kopirajte ga i zalijepite u razgovor.");
+    });
+  }
 
-  $("back").onclick = function () {
-    show("done", false);
-    show("pick", true);
-    show("form", !!chosen);
-    renderPick();
-  };
+  function act(kind) {
+    if (kind === "wa") go(waLink(message));
+    else if (kind === "sms") go(smsLink(message));
+    else if (kind === "copy") doCopy();
+    else if (kind === "viber") {
+      copyText(function (ok) {
+        note(ok ? "Poruka je kopirana — u Viberu je zalijepite i pošaljite." : "Označite tekst poruke iznad i kopirajte ga, pa ga u Viberu zalijepite i pošaljite.");
+        setTimeout(function () { go(viberLink()); }, 150);
+      });
+    }
+  }
+
+  function bigButton(kind, label, secondary) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn" + (secondary ? " btn-sec" : "");
+    b.innerHTML = svg(kind === "back" ? "back" : OPT[kind].icon) + "<span></span>";
+    b.lastChild.textContent = label;
+    return b;
+  }
+
+  function renderSend() {
+    var ch = data.channel || null;
+    var primary = inMetaApp ? "copy" : ch === "viber" ? "viber" : ch === "sms" ? "sms" : ch === "dm" ? "copy" : "wa";
+    var copyBig = !ch && !inMetaApp;          // no channel (v1/v2): WhatsApp + Kopiraj, as before
+    var box = $("primary");
+    box.innerHTML = "";
+    var b = bigButton(primary, primary === "copy" ? "Kopiraj poruku" : OPT[primary].label, false);
+    b.onclick = function () { act(primary); };
+    box.appendChild(b);
+    if (copyBig) {
+      var c = bigButton("copy", "Kopiraj poruku", true);
+      c.onclick = function () { act("copy"); };
+      box.appendChild(c);
+    }
+    if (primary === "copy") {
+      var back = bigButton("back", "Vrati se u razgovor", true);
+      back.onclick = function () { closePage("closeHint"); };
+      box.appendChild(back);
+    }
+    var others = $("others");
+    others.innerHTML = "";
+    var order = ["wa", "viber", "sms", "copy"];
+    for (var i = 0; i < order.length; i++) {
+      var k = order[i];
+      if (k === primary || (k === "copy" && copyBig)) continue;
+      others.appendChild(optButton(k));
+    }
+    show("othersLbl", others.children.length > 0);
+    show("copied", false);
+    show("closeHint", false);
+  }
+
+  function optButton(k) {
+    var o = document.createElement("button");
+    o.type = "button";
+    o.className = "opt";
+    o.innerHTML = svg(OPT[k].icon) + "<span></span>";
+    o.lastChild.textContent = OPT[k].label;
+    o.onclick = function () { act(k); };
+    return o;
+  }
+
+  $("back").onclick = function () { renderSlots(); screen("s1"); };
 
   window.addEventListener("hashchange", render);
   render();

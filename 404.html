@@ -13,11 +13,11 @@
 <title>Termin kod dr. Bakira</title>
 <script>
 // Some apps (e.g. Viber) open links with "#" turned into "%23", so the slot data ends up in the path
-// and GitHub Pages answers 404. Put the "#" back and go to the real page. Nothing is sent anywhere.
+// and the host answers 404. Put the "#" back and go to the real page. Nothing is sent anywhere.
 (function () {
-  // Slot code in the path ("…/termini/2AbC…", used for Messenger/Instagram, which drop "?" and "#"):
+  // Slot code in the path ("…/3AbC…" or "…/2AbC…", used for Messenger/Instagram, which drop "?" and "#"):
   // go to the real page with the code after "#" (stays on this phone, never sent anywhere).
-  var pm = /^(.*\/)(2[A-Za-z0-9_-]{11,})\/?$/.exec(location.pathname);
+  var pm = /^(.*\/)([23][A-Za-z0-9_-]{8,})\/?$/.exec(location.pathname);
   if (pm) { location.replace(location.origin + pm[1] + "#" + pm[2]); return; }
   var href = location.href;
   var i = href.search(/%23/i);
@@ -30,12 +30,52 @@
 })();
 </script>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f5f7fb;
-         color: #1e293b; margin: 0; padding: 40px 20px; text-align: center; }
+  :root {
+    --brand-cobalt: #1b3a8c;
+    --brand-arctic: #b3e3f4;
+    --white: #ffffff;
+    --page: #f6f7f9;
+    --line-soft: #e4e8ee;
+    --text: #151b26;
+    --text-2: #5b6573;
+    --arctic-pale: #e4f5fb;
+  }
+  @supports (color: color-mix(in srgb, red 50%, white)) {
+    :root { --arctic-pale: color-mix(in srgb, var(--brand-arctic) 35%, var(--white)); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+         background: var(--page); color: var(--text); font-size: 17px; line-height: 1.45; }
+  .app { max-width: 560px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+  .top { background: var(--white); border-bottom: 1px solid var(--line-soft); padding: 16px 16px 14px; display: flex; gap: 14px; align-items: center; }
+  .logo { width: 52px; height: 52px; border-radius: 14px; background: var(--brand-cobalt); color: var(--white);
+          display: flex; align-items: center; justify-content: center; flex: none; }
+  .logo svg, .circle svg { display: block; width: 30px; height: 30px; }
+  .top p { margin: 0; }
+  .top .t1 { font-weight: 600; font-size: 18px; line-height: 1.25; }
+  .top .t2 { color: var(--text-2); font-size: 14px; line-height: 1.35; }
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px 16px 48px; }
+  .circle { width: 72px; height: 72px; border-radius: 50%; background: var(--arctic-pale); color: var(--brand-cobalt);
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
+  h1 { margin: 0 0 8px; font-size: 21px; line-height: 1.3; }
+  .center p { margin: 0; color: var(--text-2); }
 </style>
 </head>
 <body>
-  <p>Stranica nije pronađena.</p>
-  <p>Javite nam se u razgovoru i poslat ćemo vam novi link.</p>
+<div class="app">
+  <header class="top">
+    <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3C5 3 3.5 5 3.5 7.6c0 2 .7 3.4 1.4 4.8.6 1.3.8 2.8 1 4.4.3 2.3.9 4.2 2.1 4.2 1.4 0 1.6-2.1 2-3.9.3-1.3.9-2.1 2-2.1s1.7.8 2 2.1c.4 1.8.6 3.9 2 3.9 1.2 0 1.8-1.9 2.1-4.2.2-1.6.4-3.1 1-4.4.7-1.4 1.4-2.8 1.4-4.8C20.5 5 19 3 16.5 3c-1.9 0-2.8 1-4.5 1S9.4 3 7.5 3z"/></svg></span>
+    <div>
+      <p class="t1">Termin kod dr. Bakira</p>
+      <p class="t2">Stomatološka ordinacija „dr. Snežana Vasić“</p>
+      <p class="t2">Slatina 11, Tuzla</p>
+    </div>
+  </header>
+  <div class="center">
+    <span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+    <h1>Stranica nije pronađena</h1>
+    <p>Javite se ordinaciji za novi link.</p>
+  </div>
+</div>
 </body>
 </html>
