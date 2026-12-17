@@ -45,6 +45,8 @@
     /* pale tints (fallback values; replaced by color-mix below where supported) */
     --arctic-pale: #e4f5fb;
     --coral-pale: #ffe7e4;
+    /* room for the Netlify free-plan badge in the bottom corner; set to 0px if the badge is ever removed (paid plan or other hosting) */
+    --badge-space: 56px;
   }
   @supports (color: color-mix(in srgb, red 50%, white)) {
     :root {
@@ -101,7 +103,7 @@
 
   /* Sticky bottom bar */
   .bar { position: -webkit-sticky; position: sticky; bottom: 0; background: var(--white); border-top: 1px solid var(--line-soft);
-         padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); }
+         padding: 10px 16px calc(14px + var(--badge-space) + env(safe-area-inset-bottom)); }
   .picked { margin: 0 0 8px; text-align: center; color: var(--text-2); font-size: 15px; }
 
   .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; padding: 12px 16px;
